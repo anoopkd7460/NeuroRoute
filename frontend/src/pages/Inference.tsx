@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 
 import {
@@ -6,11 +7,11 @@ import {
   Image,
   Mic,
   Send,
-  Workflow,
   BrainCircuit,
 } from 'lucide-react'
 
 import type { Modality } from '../types'
+import ExecutionGraph from '../components/graph/ExecutionGraph'
 
 const modalities = [
   {
@@ -265,19 +266,7 @@ export default function Inference() {
               Execution Graph
             </h3>
 
-            <div className="min-h-64 flex flex-col items-center justify-center text-slate-500">
-
-              <Workflow size={42} />
-
-              <p className="text-sm mt-4">
-                Dynamic execution graph
-              </p>
-
-              <p className="text-xs mt-2">
-                Graph visualization will be connected next.
-              </p>
-
-            </div>
+            <ExecutionGraph graph={null} />
 
           </section>
 
