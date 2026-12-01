@@ -7,6 +7,9 @@ from pydantic import BaseModel, Field
 
 class NodeType(str, Enum):
     START = "START"
+    MEDIA_VALIDATION = "MEDIA_VALIDATION"
+    AUDIO_TRANSCRIPTION = "AUDIO_TRANSCRIPTION"
+    VISION_INFERENCE = "VISION_INFERENCE"
     MODEL_INFERENCE = "MODEL_INFERENCE"
     VECTOR_RETRIEVAL = "VECTOR_RETRIEVAL"
     KEYWORD_RETRIEVAL = "KEYWORD_RETRIEVAL"
@@ -33,11 +36,8 @@ class NodeStatus(str, Enum):
 
 class GraphNode(BaseModel):
     node_id: str = Field(min_length=1)
-
     node_type: NodeType
-
     display_name: str
-
     model_id: str | None = None
 
     configuration: dict[str, Any] = Field(
@@ -58,7 +58,6 @@ class GraphNode(BaseModel):
 
 class GraphEdge(BaseModel):
     source: str
-
     target: str
 
     condition: EdgeCondition = (
@@ -67,6 +66,7 @@ class GraphEdge(BaseModel):
 
 
 class ExecutionGraph(BaseModel):
+
     graph_id: str = Field(
         default_factory=lambda: str(uuid4())
     )
@@ -80,15 +80,10 @@ class ExecutionGraph(BaseModel):
     )
 
     entry_node: str = "start"
-
     terminal_node: str = "end"
-
     route: str
-
     routing_reason: str
-
     selected_model: str
-
     escalation_model: str | None = None
 
     estimated_cost: float = Field(

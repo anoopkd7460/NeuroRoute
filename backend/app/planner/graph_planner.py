@@ -1,3 +1,8 @@
+from app.api.schemas.multimodal import MultimodalInferenceRequest
+from app.api.schemas.inference import Modality
+from app.core.exceptions import InvalidRequestError
+from app.planner.multimodal_planner import MultimodalPlanner
+
 from functools import lru_cache
 from time import perf_counter
 
@@ -70,6 +75,18 @@ class GraphPlanner:
             analysis = self.analyzer.analyze(
                 request
             )
+
+        if request.modality in {Modality.IMAGE, Modality.AUDIO}:
+
+            if not isinstance(request, MultimodalInferenceRequest):
+                raise InvalidRequestError(
+                    "Validated media must be supplied through "
+                    "the multimodal inference endpoint"
+                )
+
+            return MultimodalPlanner(
+                self.routing_policy
+            ).plan(request, analysis)
 
         decision = self.routing_policy.select(
             analysis

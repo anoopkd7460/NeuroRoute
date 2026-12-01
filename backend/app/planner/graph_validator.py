@@ -210,6 +210,8 @@ class GraphValidator:
             if (
                 node.node_type in {
                     NodeType.MODEL_INFERENCE,
+                    NodeType.VISION_INFERENCE,
+                    NodeType.AUDIO_TRANSCRIPTION,
                     NodeType.ESCALATION
                 }
                 and not node.model_id
