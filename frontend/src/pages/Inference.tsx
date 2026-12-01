@@ -7,10 +7,20 @@ import {
   Image,
   Mic,
   Send,
-  BrainCircuit,
 } from 'lucide-react'
 
-import type { Modality } from '../types'
+import type { Modality, ExecutionConstraints } from '../types'
+
+import type { InferenceResponse } from '../types/api'
+
+import InferenceResult from '../components/inference/InferenceResult'
+
+import {
+  executeTextInference,
+  executeMultimodalInference,
+  uploadDocument,
+  getErrorMessage,
+} from '../services/api'
 import ExecutionGraph from '../components/graph/ExecutionGraph'
 
 const modalities = [
@@ -56,14 +66,99 @@ export default function Inference() {
 
   const [maxLatency, setMaxLatency] = useState(60)
 
-  const [maxTokens, setMaxTokens] = useState(1024)
+  const [maxTokens, setMaxTokens] = useState(4096)
 
   const [allowEscalation, setAllowEscalation] =
     useState(true)
 
+  const [result, setResult] =
+    useState<InferenceResponse | null>(null)
+
+  const [loading, setLoading] = useState(false)
+
+  const [error, setError] = useState('')
+
+  async function handleInference() {
+    if (loading) return
+
+    setError('')
+
+    if (!prompt.trim()) {
+      setError('Please enter a prompt.')
+      return
+    }
+
+    if (modality !== 'TEXT' && !file) {
+      setError('Please select a file.')
+      return
+    }
+
+    if (
+      !Number.isFinite(maxCost) ||
+      maxCost < 0 ||
+      maxCost > 10 ||
+      !Number.isFinite(maxLatency) ||
+      maxLatency <= 0 ||
+      maxLatency > 600 ||
+      !Number.isInteger(maxTokens) ||
+      maxTokens < 1 ||
+      maxTokens > 8192
+    ) {
+      setError('Please enter valid execution constraints.')
+      return
+    }
+
+    const constraints: ExecutionConstraints = {
+      max_cost_usd: maxCost,
+      max_latency_seconds: maxLatency,
+      max_output_tokens: maxTokens,
+      allow_escalation: allowEscalation,
+    }
+
+    setLoading(true)
+    setResult(null)
+
+    try {
+      let response: InferenceResponse
+
+      if (modality === 'TEXT') {
+        response = await executeTextInference(
+          prompt.trim(),
+          constraints,
+        )
+      } else if (modality === 'DOCUMENT') {
+        const uploaded = await uploadDocument(file!)
+
+        response = await executeTextInference(
+          prompt.trim(),
+          constraints,
+          [uploaded.document.document_id],
+        )
+      } else {
+        response = await executeMultimodalInference(
+          prompt.trim(),
+          modality,
+          file!,
+          constraints,
+        )
+      }
+
+      setResult(response)
+
+    } catch (err) {
+      setError(getErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   function changeModality(value: Modality) {
+    if (loading) return
+
     setModality(value)
     setFile(null)
+    setError('')
+    setResult(null)
   }
 
   const accept =
@@ -101,6 +196,7 @@ export default function Inference() {
               <button
                 key={id}
                 type="button"
+                disabled={loading}
                 onClick={() => changeModality(id)}
                 className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-sm ${
                   modality === id
@@ -124,6 +220,7 @@ export default function Inference() {
               <input
                 key={modality}
                 type="file"
+                disabled={loading}
                 accept={accept}
                 className="field text-sm"
                 onChange={event =>
@@ -148,6 +245,7 @@ export default function Inference() {
               className="field resize-y min-h-40"
               placeholder="Enter your inference request..."
               value={prompt}
+              disabled={loading}
               maxLength={20000}
               onChange={event => setPrompt(event.target.value)}
             />
@@ -168,6 +266,7 @@ export default function Inference() {
                 <button
                   key={example}
                   type="button"
+                  disabled={loading}
                   onClick={() => setPrompt(example)}
                   className="block w-full text-left rounded-lg border border-slate-700 p-2 text-sm text-slate-400 hover:bg-slate-800"
                 >
@@ -245,15 +344,22 @@ export default function Inference() {
 
           <button
             type="button"
-            disabled
+            disabled={loading || !prompt.trim() || (modality !== 'TEXT' && !file)}
+            onClick={handleInference}
             className="primary-button flex items-center justify-center gap-2 w-full"
           >
             <Send size={17} />
-            Execute Inference
+            {loading ? 'Executing...' : 'Execute Inference'}
           </button>
 
+          {error && (
+            <div role="alert" className="rounded-lg border border-red-900 bg-red-950/30 p-3 text-sm text-red-300">
+              {error}
+            </div>
+          )}
+
           <p className="text-xs text-slate-500 text-center">
-            Request execution will be enabled during API integration.
+            Routing, verification and resource limits are managed automatically.
           </p>
 
         </section>
@@ -266,7 +372,11 @@ export default function Inference() {
               Execution Graph
             </h3>
 
-            <ExecutionGraph graph={null} />
+            <ExecutionGraph
+              key={result?.execution_id ?? 'empty'}
+              graph={result?.graph ?? null}
+              nodeResults={result?.node_results}
+            />
 
           </section>
 
@@ -276,15 +386,10 @@ export default function Inference() {
               Inference Result
             </h3>
 
-            <div className="min-h-40 flex flex-col items-center justify-center text-slate-500">
-
-              <BrainCircuit size={36} />
-
-              <p className="text-sm mt-4">
-                Awaiting inference result
-              </p>
-
-            </div>
+            <InferenceResult
+              result={result}
+              loading={loading}
+            />
 
           </section>
 

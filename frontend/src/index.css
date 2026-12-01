@@ -114,3 +114,109 @@ a {
 .react-flow__minimap {
   background: #111a2b;
 }
+
+.markdown-answer h1,
+.markdown-answer h2,
+.markdown-answer h3,
+.markdown-answer h4 {
+  font-weight: 700;
+  color: #f1f5f9;
+  margin-top: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.markdown-answer h1 {
+  font-size: 1.5rem;
+}
+
+.markdown-answer h2 {
+  font-size: 1.25rem;
+}
+
+.markdown-answer h3 {
+  font-size: 1.1rem;
+}
+
+.markdown-answer p {
+  margin-bottom: 0.85rem;
+}
+
+.markdown-answer strong {
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+.markdown-answer ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.markdown-answer ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.markdown-answer li {
+  margin-bottom: 0.4rem;
+}
+
+.markdown-answer code {
+  background: #1e293b;
+  color: #c7d2fe;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.markdown-answer pre {
+  background: #080d19;
+  border: 1px solid #334155;
+  padding: 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.markdown-answer pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown-answer table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  width: 100%;
+}
+
+.markdown-answer th,
+.markdown-answer td {
+  border: 1px solid #334155;
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.markdown-answer th {
+  background: #1e293b;
+  font-weight: 600;
+}
+
+.markdown-answer blockquote {
+  border-left: 3px solid #818cf8;
+  padding-left: 12px;
+  color: #94a3b8;
+  margin: 1rem 0;
+}
+
+.markdown-answer a {
+  color: #818cf8;
+  text-decoration: underline;
+}
+
+.markdown-answer hr {
+  border-color: #334155;
+  margin: 1rem 0;
+}
