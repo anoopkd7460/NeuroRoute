@@ -506,3 +506,174 @@ def test_execution_graph_statuses(executor):
     assert statuses["escalation"] == "SKIPPED"
 
     assert statuses["end"] == "SUCCESS"
+
+def test_semantic_failure_triggers_escalation(
+    executor,
+    provider
+):
+
+    rejected_evaluation = (
+        '{"relevance": 0.9, '
+        '"correctness": 0.2, '
+        '"grounding": 0.1, '
+        '"reasons": ["Incorrect answer"]}'
+    )
+
+    accepted_evaluation = (
+        '{"relevance": 1.0, '
+        '"correctness": 1.0, '
+        '"grounding": 1.0, '
+        '"reasons": ["Corrected answer"]}'
+    )
+
+    from app.verification.semantic_verifier import (
+        SemanticVerifier
+    )
+
+    from unittest.mock import patch
+
+    provider.generate.side_effect = [
+
+        make_response(
+            model_id="test-fast",
+            content="Incorrect answer"
+        ),
+
+        make_response(
+            model_id="test-fast",
+            content=rejected_evaluation
+        ),
+
+        make_response(
+            model_id="test-strong",
+            content="Corrected answer"
+        ),
+
+        make_response(
+            model_id="test-fast",
+            content=accepted_evaluation
+        )
+    ]
+
+    with patch.object(
+        SemanticVerifier,
+        "requires_semantic_verification",
+        return_value=True
+    ):
+
+        result = executor.execute(
+            InferenceRequest(
+                prompt="What is AI?"
+            )
+        )
+
+    assert result.success
+
+    assert result.selected_model == "test-strong"
+
+    assert result.answer == "Corrected answer"
+
+    assert result.verification.passed
+
+    assert result.metrics.escalation_count == 1
+
+    assert result.metrics.total_attempts == 4
+
+    assert provider.generate.call_count == 4
+
+
+def test_primary_failure_triggers_fallback(
+    executor,
+    provider
+):
+
+    provider.generate.side_effect = [
+
+        ProviderError(
+            "Groq API returned HTTP 400"
+        ),
+
+        make_response(
+            model_id="test-strong",
+            content="Recovered answer"
+        )
+    ]
+
+    result = executor.execute(
+        InferenceRequest(
+            prompt="What is AI?"
+        )
+    )
+
+    assert result.success
+
+    assert result.selected_model == "test-strong"
+
+    assert result.answer == "Recovered answer"
+
+    assert result.metrics.escalation_count == 1
+
+    assert result.metrics.total_attempts == 2
+
+    assert provider.generate.call_count == 2
+
+
+def test_fallback_failure_is_controlled(
+    executor,
+    provider
+):
+
+    provider.generate.side_effect = [
+
+        ProviderError(
+            "Groq API returned HTTP 400"
+        ),
+
+        ProviderError(
+            "Groq API returned HTTP 400"
+        )
+    ]
+
+    result = executor.execute(
+        InferenceRequest(
+            prompt="What is AI?"
+        )
+    )
+
+    assert not result.success
+
+    assert result.answer is None
+
+    assert result.status == ExecutionStatus.FAILED
+
+    assert result.metrics.escalation_count == 1
+
+    assert provider.generate.call_count == 2
+
+
+def test_provider_failure_without_fallback(
+    executor,
+    provider
+):
+
+    provider.generate.side_effect = ProviderError(
+        "Groq API returned HTTP 400"
+    )
+
+    result = executor.execute(
+        InferenceRequest(
+            prompt="What is AI?",
+
+            constraints=ExecutionConstraints(
+                allow_escalation=False
+            )
+        )
+    )
+
+    assert not result.success
+
+    assert result.answer is None
+
+    assert result.metrics.escalation_count == 0
+
+    provider.generate.assert_called_once()
