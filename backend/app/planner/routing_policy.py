@@ -1,3 +1,9 @@
+from app.optimization.adaptive_policy import AdaptivePolicy
+from app.storage.performance_store import PerformanceStore
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
+
 from pydantic import BaseModel, Field
 
 from app.api.schemas.inference import (
@@ -57,7 +63,8 @@ class RoutingPolicy:
 
     def __init__(
         self,
-        registry: ModelRegistry | None = None
+        registry: ModelRegistry | None = None,
+        performance_store: PerformanceStore | None = None
     ):
         self.registry = (
             registry
@@ -66,6 +73,12 @@ class RoutingPolicy:
         )
 
         self.settings = get_settings()
+
+        self.adaptive_policy = (
+            AdaptivePolicy(performance_store)
+            if performance_store is not None
+            else None
+        )
 
     def estimate_input_tokens(
         self,
@@ -211,6 +224,39 @@ class RoutingPolicy:
                 f"constraints; selected "
                 f"{selected.model_tier.value}"
             )
+
+        if self.adaptive_policy is not None:
+
+            try:
+
+                adaptive = self.adaptive_policy.choose(
+                    analysis=analysis,
+                    candidates=affordable,
+                    baseline_model=selected
+                )
+
+                if adaptive is not None:
+
+                    selected = next(
+                        model for model in affordable
+                        if model.model_id == adaptive.model_id
+                    )
+
+                    reason = (
+                        f"Adaptive routing selected "
+                        f"{selected.model_id}; "
+                        f"optimization score="
+                        f"{adaptive.score:.4f}; "
+                        f"historical observations="
+                        f"{adaptive.observations}"
+                    )
+
+            except Exception:
+
+                logger.warning(
+                    "Adaptive routing unavailable; "
+                    "using rule-based selection"
+                )
 
         primary_cost = estimated_cost(selected)
 
