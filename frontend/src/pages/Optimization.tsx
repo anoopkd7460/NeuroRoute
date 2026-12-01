@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react'
+import { getModels, getErrorMessage } from '../services/api'
+import type { ModelInformation } from '../types/api'
+
 import {
   Activity,
   ShieldCheck,
@@ -37,6 +41,28 @@ const rules = [
 ]
 
 export default function Optimization() {
+
+  const [models, setModels] =
+    useState<ModelInformation[]>([])
+
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    getModels()
+      .then(data => {
+        if (active) setModels(data.models)
+      })
+      .catch(err => {
+        if (active) setError(getErrorMessage(err))
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
   return (
     <div className="space-y-6">
 
@@ -143,6 +169,72 @@ export default function Optimization() {
               />
 
               {rule}
+
+            </div>
+          ))}
+
+        </div>
+
+      </section>
+
+      <section className="panel space-y-4">
+
+        <h3 className="font-semibold">
+          Configured Model Registry
+        </h3>
+
+        {error && (
+          <p className="text-sm text-red-400">
+            {error}
+          </p>
+        )}
+
+        {!error && models.length === 0 && (
+          <p className="text-sm text-slate-500">
+            No model information available.
+          </p>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          {models.map(model => (
+            <div
+              key={model.model_id}
+              className="rounded-lg border border-slate-800 bg-[#0b1220] p-4"
+            >
+
+              <div className="flex items-center justify-between gap-3">
+
+                <p className="font-semibold text-sm break-all">
+                  {model.display_name}
+                </p>
+
+                <span className={model.enabled ? 'text-xs text-emerald-400' : 'text-xs text-slate-500'}>
+                  {model.enabled ? 'Enabled' : 'Disabled'}
+                </span>
+
+              </div>
+
+              <p className="text-xs text-slate-400 mt-2 break-all">
+                {model.model_id}
+              </p>
+
+              <p className="text-xs text-indigo-300 mt-3">
+                {model.model_tier} · {model.provider}
+              </p>
+
+              <div className="flex flex-wrap gap-2 mt-3">
+
+                {model.capabilities.map(capability => (
+                  <span
+                    key={capability}
+                    className="text-xs px-2 py-1 rounded bg-slate-800 text-slate-300"
+                  >
+                    {capability}
+                  </span>
+                ))}
+
+              </div>
 
             </div>
           ))}
