@@ -269,7 +269,12 @@ export default function InferenceResult({
           </h4>
 
           <div className="markdown-answer break-words text-sm leading-7 text-slate-200">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              skipHtml
+              disallowedElements={['img', 'a']}
+              unwrapDisallowed
+            >
               {result.answer}
             </ReactMarkdown>
           </div>

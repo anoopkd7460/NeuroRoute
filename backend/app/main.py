@@ -4,6 +4,8 @@ from fastapi import FastAPI
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.security import RequestBodyLimitMiddleware
+
 from app.api.routes import (
     health,
     inference,
@@ -65,6 +67,10 @@ def create_app() -> FastAPI:
 
         lifespan=lifespan,
         debug=False
+    )
+
+    application.add_middleware(
+        RequestBodyLimitMiddleware
     )
 
     application.add_middleware(
