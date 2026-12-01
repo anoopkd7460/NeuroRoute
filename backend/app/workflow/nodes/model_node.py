@@ -7,7 +7,11 @@ from app.api.schemas.graph import (
 
 from app.core.config import get_settings
 
-from app.core.exceptions import ProviderError
+from app.core.exceptions import (
+    BudgetExceededError,
+    NeuroRouteError,
+    ProviderError
+)
 
 from app.models.base_provider import (
     BaseProvider,
@@ -16,6 +20,10 @@ from app.models.base_provider import (
 )
 
 from app.models.registry import ModelRegistry
+
+from app.optimization.cost_estimator import (
+    CostEstimator
+)
 
 from app.workflow.state import (
     NodeResult,
@@ -37,20 +45,15 @@ class ModelNode:
 
         self.settings = get_settings()
 
-    def execute(
+        self.cost_estimator = CostEstimator()
+
+    def build_messages(
         self,
         state: WorkflowState,
-        node: GraphNode,
-        escalation: bool = False
-    ) -> NodeResult:
-
-        started_at = perf_counter()
+        escalation: bool
+    ) -> list[ModelMessage]:
 
         request = state["request"]
-
-        model = self.registry.get(
-            node.model_id
-        )
 
         messages = [
 
@@ -88,7 +91,11 @@ class ModelNode:
 
             reasons = []
 
-            if verification and verification.verification:
+            if (
+                verification
+                and verification.verification
+            ):
+
                 reasons = (
                     verification.verification.reasons
                 )
@@ -110,86 +117,185 @@ class ModelNode:
                 )
             )
 
+        return messages
+
+    @staticmethod
+    def is_retryable(message: str) -> bool:
+
+        return any(
+            signal in message.lower()
+            for signal in (
+                "timed out",
+                "rate limit",
+                "unable to connect",
+                "http 500",
+                "http 502",
+                "http 503",
+                "http 504"
+            )
+        )
+
+    @staticmethod
+    def node_cost(
+        state: WorkflowState,
+        node_id: str
+    ) -> float | None:
+
+        records = [
+
+            record
+
+            for record in state["budget"].records()
+
+            if record.node_id == node_id
+        ]
+
+        if any(
+            record.cost_uncertain
+            for record in records
+        ):
+
+            return None
+
+        return sum(
+            record.estimated_cost_usd
+            for record in records
+        )
+
+    def execute(
+        self,
+        state: WorkflowState,
+        node: GraphNode,
+        escalation: bool = False
+    ) -> NodeResult:
+
+        started_at = perf_counter()
+
+        request = state["request"]
+
+        budget = state["budget"]
+
+        model = self.registry.get(
+            node.model_id
+        )
+
+        messages = self.build_messages(
+            state,
+            escalation
+        )
+
+        max_output_tokens = (
+            request.constraints.max_output_tokens
+        )
+
+        estimated_input_tokens = (
+            self.cost_estimator.estimate_input_tokens(
+                messages
+            )
+        )
+
+        if (
+            max_output_tokens
+            > model.max_completion_tokens
+
+            or estimated_input_tokens
+            + max_output_tokens
+            > model.context_limit
+        ):
+
+            return NodeResult(
+                node_id=node.node_id,
+                model_id=model.model_id,
+                status=NodeStatus.FAILED,
+                error=(
+                    "Model context or output-token "
+                    "limit exceeded"
+                )
+            )
+
+        estimated_cost = max(
+
+            node.estimated_cost,
+
+            self.cost_estimator.estimate_request_cost(
+                model,
+                messages,
+                max_output_tokens
+            )
+        )
+
         max_attempts = (
             self.settings.MAX_RETRIES + 1
         )
 
-        deadline = (
-            state["started_at"]
-            + min(
-                request.constraints.max_latency_seconds,
-                self.settings.EXECUTION_TIMEOUT_SECONDS
-            )
-        )
-
-        reserved_cost = 0.0
-
-        for result in state["results"].values():
-
-            if result.model_id:
-
-                if result.estimated_cost is None:
-
-                    return NodeResult(
-                        node_id=node.node_id,
-                        status=NodeStatus.BUDGET_EXCEEDED,
-                        error=(
-                            "Previous model usage unknown; "
-                            "additional inference blocked"
-                        )
-                    )
-
-                reserved_cost += (
-                    result.estimated_cost
-                )
+        attempts_made = 0
 
         last_error = "Model execution failed"
 
-        attempts_made = 0
+        def failure(
+            status: NodeStatus,
+            error: str
+        ) -> NodeResult:
 
-        failed_attempt_reserve = 0.0
+            return NodeResult(
+                node_id=node.node_id,
+
+                model_id=model.model_id,
+
+                status=status,
+
+                latency_ms=(
+                    perf_counter() - started_at
+                ) * 1000,
+
+                retry_count=max(
+                    0,
+                    attempts_made - 1
+                ),
+
+                estimated_cost=self.node_cost(
+                    state,
+                    node.node_id
+                ),
+
+                error=error
+            )
 
         for attempt in range(max_attempts):
 
-            remaining_time = (
-                deadline - perf_counter()
-            )
+            try:
+
+                reservation = budget.reserve(
+                    node_id=node.node_id,
+                    model_id=model.model_id,
+                    estimated_cost_usd=estimated_cost
+                )
+
+            except BudgetExceededError as exc:
+
+                return failure(
+                    NodeStatus.BUDGET_EXCEEDED,
+                    exc.message
+                )
+
+            except NeuroRouteError as exc:
+
+                return failure(
+                    NodeStatus.FAILED,
+                    exc.message
+                )
+
+            remaining_time = budget.remaining_time()
 
             if remaining_time <= 0:
 
-                last_error = (
-                    "Execution time limit reached"
+                budget.release(
+                    reservation.reservation_id
                 )
 
-                break
-
-            if (
-                reserved_cost
-                + failed_attempt_reserve
-                + node.estimated_cost
-                > request.constraints.max_cost_usd
-            ):
-
-                return NodeResult(
-                    node_id=node.node_id,
-                    model_id=node.model_id,
-                    status=NodeStatus.BUDGET_EXCEEDED,
-                    latency_ms=(
-                        perf_counter() - started_at
-                    ) * 1000,
-                    retry_count=max(
-                        0,
-                        attempts_made - 1
-                    ),
-                    estimated_cost=(
-                        failed_attempt_reserve
-                        if attempts_made
-                        else 0.0
-                    ),
-                    error=(
-                        "Insufficient estimated budget "
-                        "for model invocation"
-                    )
+                return failure(
+                    NodeStatus.FAILED,
+                    "Execution deadline exceeded"
                 )
 
             attempts_made += 1
@@ -199,67 +305,35 @@ class ModelNode:
                 response = self.provider.generate(
                     ModelRequest(
                         model_id=model.model_id,
+
                         messages=messages,
-                        max_output_tokens=(
-                            request.constraints
-                            .max_output_tokens
-                        ),
+
+                        max_output_tokens=max_output_tokens,
+
                         temperature=0.2,
+
                         timeout_seconds=remaining_time
                     )
                 )
 
-                usage = response.token_usage
-
-                estimated_cost = None
-
-                if usage is not None:
-
-                    estimated_cost = (
-                        model.estimate_cost(
-                            usage.input_tokens,
-                            usage.output_tokens
-                        )
-                        + failed_attempt_reserve
-                    )
-
-                return NodeResult(
-                    node_id=node.node_id,
-                    status=NodeStatus.SUCCESS,
-                    model_id=response.model_id,
-                    content=response.content,
-                    token_usage=usage,
-                    latency_ms=(
-                        perf_counter() - started_at
-                    ) * 1000,
-                    estimated_cost=estimated_cost,
-                    retry_count=attempt,
-                    finish_reason=response.finish_reason
-                )
-
             except ProviderError as exc:
+
+                budget.reconcile(
+                    reservation_id=(
+                        reservation.reservation_id
+                    ),
+
+                    actual_cost_usd=None,
+
+                    token_usage=None,
+
+                    successful=False
+                )
 
                 last_error = exc.message
 
-                failed_attempt_reserve += (
-                    node.estimated_cost
-                )
-
-                retryable = any(
-                    signal in last_error.lower()
-                    for signal in (
-                        "timed out",
-                        "rate limit",
-                        "unable to connect",
-                        "http 500",
-                        "http 502",
-                        "http 503",
-                        "http 504"
-                    )
-                )
-
                 if (
-                    not retryable
+                    not self.is_retryable(last_error)
                     or attempt + 1 >= max_attempts
                 ):
 
@@ -270,26 +344,105 @@ class ModelNode:
                     1.0
                 )
 
-                if (
-                    perf_counter() + delay
-                    >= deadline
-                ):
+                if budget.remaining_time() <= delay:
 
                     break
 
                 sleep(delay)
 
-        return NodeResult(
-            node_id=node.node_id,
-            status=NodeStatus.FAILED,
-            model_id=node.model_id,
-            latency_ms=(
-                perf_counter() - started_at
-            ) * 1000,
-            estimated_cost=failed_attempt_reserve,
-            retry_count=max(
-                0,
-                attempts_made - 1
-            ),
-            error=last_error
+                continue
+
+            except Exception as exc:
+
+                budget.reconcile(
+                    reservation_id=(
+                        reservation.reservation_id
+                    ),
+
+                    actual_cost_usd=None,
+
+                    token_usage=None,
+
+                    successful=False
+                )
+
+                return failure(
+                    NodeStatus.FAILED,
+                    (
+                        "Unexpected provider error: "
+                        f"{type(exc).__name__}"
+                    )
+                )
+
+            usage = response.token_usage
+
+            actual_cost = (
+                self.cost_estimator.calculate_usage_cost(
+                    model,
+                    usage
+                )
+                if usage is not None
+                else None
+            )
+
+            budget.reconcile(
+                reservation_id=(
+                    reservation.reservation_id
+                ),
+
+                actual_cost_usd=actual_cost,
+
+                token_usage=usage,
+
+                successful=True
+            )
+
+            if budget.budget_exceeded:
+
+                return failure(
+                    NodeStatus.BUDGET_EXCEEDED,
+                    (
+                        "Provider usage exceeded "
+                        "the available request budget"
+                    )
+                )
+
+            if budget.remaining_time() <= 0:
+
+                return failure(
+                    NodeStatus.FAILED,
+                    (
+                        "Provider completed after "
+                        "the execution deadline"
+                    )
+                )
+
+            return NodeResult(
+                node_id=node.node_id,
+
+                status=NodeStatus.SUCCESS,
+
+                model_id=response.model_id,
+
+                content=response.content,
+
+                token_usage=usage,
+
+                latency_ms=(
+                    perf_counter() - started_at
+                ) * 1000,
+
+                estimated_cost=self.node_cost(
+                    state,
+                    node.node_id
+                ),
+
+                retry_count=attempt,
+
+                finish_reason=response.finish_reason
+            )
+
+        return failure(
+            NodeStatus.FAILED,
+            last_error
         )
