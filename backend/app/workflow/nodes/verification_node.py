@@ -18,6 +18,11 @@ from app.workflow.state import (
 
 class VerificationNode:
 
+    def __init__(self, semantic_verifier=None):
+
+        self.semantic_verifier = semantic_verifier
+
+
     def execute(
         self,
         state: WorkflowState,
@@ -168,6 +173,25 @@ class VerificationNode:
                 "Preliminary structural check only; "
                 "factual accuracy has not been established"
             )
+
+        if (
+            passed
+            and self.semantic_verifier is not None
+            and self.semantic_verifier.requires_semantic_verification(
+                state
+            )
+        ):
+
+            semantic = self.semantic_verifier.verify(
+                state,
+                node,
+                candidate.content
+            )
+
+            passed = semantic.passed
+            score = semantic.confidence_score
+
+            reasons.extend(semantic.reasons)
 
         if (
             state["analysis"].risk_level

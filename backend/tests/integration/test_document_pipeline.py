@@ -102,14 +102,22 @@ def provider():
 
     provider = MagicMock()
 
-    provider.generate.side_effect = (
-        lambda request: make_response(
-            content=(
-                "Revenue was 12 million INR [S1]."
-            ),
+    def generate(request):
+
+        if request.messages[0].content.startswith(
+            "You are a strict answer evaluator."
+        ):
+            return make_response(
+                content='{"relevance": 1.0, "correctness": 1.0, "grounding": 1.0, "reasons": ["Answer is correct and supported"]}',
+                model_id=request.model_id
+            )
+
+        return make_response(
+            content="Revenue was 12 million INR [S1].",
             model_id=request.model_id
         )
-    )
+
+    provider.generate.side_effect = generate
 
     return provider
 
@@ -305,7 +313,7 @@ def test_document_rag_success(
 
     assert data["verification"]["passed"]
 
-    provider.generate.assert_called_once()
+    assert provider.generate.call_count == 2
 
 
 def test_source_metadata(
@@ -342,7 +350,7 @@ def test_evidence_in_model_prompt(
 
     assert response.json()["success"]
 
-    request = provider.generate.call_args.args[0]
+    request = provider.generate.call_args_list[0].args[0]
 
     context = "\n".join(
         message.content
@@ -448,7 +456,7 @@ def test_document_scope_isolation(
 
     assert result.json()["success"]
 
-    request = provider.generate.call_args.args[0]
+    request = provider.generate.call_args_list[0].args[0]
 
     context = "\n".join(
         message.content
@@ -479,11 +487,11 @@ def test_rag_budget_accounting(
 
     metrics = data["metrics"]
 
-    assert metrics["total_attempts"] == 1
+    assert metrics["total_attempts"] == 2
 
     assert metrics["token_usage"][
         "total_tokens"
-    ] == 350
+    ] == 700
 
     assert metrics[
         "accounted_cost_usd"
@@ -504,6 +512,10 @@ def test_rag_conditional_escalation(
         make_response(
             "Revenue was 12 million INR [S1].",
             model_id="test-strong"
+        ),
+        make_response(
+            '{"relevance": 1.0, "correctness": 1.0, "grounding": 1.0, "reasons": ["Answer is correct and supported"]}',
+            model_id="test-fast"
         )
     ]
 
@@ -524,4 +536,4 @@ def test_rag_conditional_escalation(
         "escalation_count"
     ] == 1
 
-    assert provider.generate.call_count == 2
+    assert provider.generate.call_count == 3
