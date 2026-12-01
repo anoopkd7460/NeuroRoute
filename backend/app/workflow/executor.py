@@ -374,7 +374,7 @@ class GraphExecutor:
 
             selected_model=(
                 candidate.model_id
-                if candidate
+                if candidate and candidate.model_id
                 else plan.selected_model
             ),
 
