@@ -91,3 +91,26 @@ a {
 .muted {
   color: #94a3b8;
 }
+
+.react-flow {
+  --xy-background-color-default: #080d19;
+  --xy-controls-button-background-color-default: #111a2b;
+  --xy-controls-button-background-color-hover-default: #1e293b;
+  --xy-controls-button-color-default: #e2e8f0;
+  --xy-controls-button-border-color-default: #334155;
+  --xy-minimap-background-color-default: #111a2b;
+}
+
+.react-flow__controls-button {
+  background: #111a2b;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.react-flow__controls-button:hover {
+  background: #1e293b;
+}
+
+.react-flow__minimap {
+  background: #111a2b;
+}
