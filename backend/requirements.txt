@@ -27,3 +27,4 @@ pandas
 pytest
 pytest-asyncio
 pytest-cov
+Pillow==13.0.0

@@ -1,3 +1,5 @@
+from app.workflow.nodes.multimodal_node import MultimodalNode
+
 from time import perf_counter
 
 from langgraph.graph import (
@@ -66,6 +68,8 @@ class GraphCompiler:
             provider,
             registry
         )
+
+        self.multimodal_node = MultimodalNode(registry)
 
         self.retrieval_node = RetrievalNode()
 
@@ -150,6 +154,16 @@ class GraphCompiler:
                     status=NodeStatus.SKIPPED,
                     error="Required dependency did not succeed"
                 )
+
+        if node.node_type in {
+            NodeType.MEDIA_VALIDATION,
+            NodeType.VISION_INFERENCE,
+            NodeType.AUDIO_TRANSCRIPTION
+        }:
+            return self.multimodal_node.execute(
+                state,
+                node
+            )
 
         if node.node_type == NodeType.MODEL_INFERENCE:
 

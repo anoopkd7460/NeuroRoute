@@ -206,4 +206,4 @@ def test_node_registry_types():
 
     registry = NodeRegistry()
 
-    assert len(registry.list_types()) == 8
+    assert len(registry.list_types()) == 11
