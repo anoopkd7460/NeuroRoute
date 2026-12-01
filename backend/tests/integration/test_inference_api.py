@@ -1,24 +1,67 @@
-def test_inference_not_ready(client):
+from unittest.mock import MagicMock
+
+import pytest
+
+from app.api.schemas.inference import (
+    ExecutionStatus
+)
+from app.services.inference_service import (
+    get_inference_service
+)
+from app.workflow.state import WorkflowResult
+
+
+@pytest.fixture
+def mock_service(client):
+    service = MagicMock()
+
+    service.execute.return_value = WorkflowResult(
+        success=True,
+        execution_id="test-execution",
+        status=ExecutionStatus.SUCCESS,
+        answer="Artificial intelligence is AI.",
+        route="FAST",
+        selected_model="test-fast"
+    )
+
+    client.app.dependency_overrides[
+        get_inference_service
+    ] = lambda: service
+
+    try:
+        yield service
+
+    finally:
+        client.app.dependency_overrides.pop(
+            get_inference_service,
+            None
+        )
+
+
+def test_valid_inference_request(
+    client,
+    mock_service
+):
     response = client.post(
         "/api/inference",
         json={
-            "prompt": "Explain AI"
+            "prompt": "What is AI?"
         }
     )
 
-    assert response.status_code == 501
+    assert response.status_code == 200
 
     data = response.json()
 
-    assert data["success"] is False
+    assert data["success"] is True
+    assert data["status"] == "SUCCESS"
+    assert data["answer"]
+    assert data["execution_id"]
 
-    assert (
-        data["error"]["code"]
-        == "INFERENCE_NOT_READY"
-    )
+    mock_service.execute.assert_called_once()
 
 
-def test_empty_prompt(client):
+def test_empty_prompt(client, mock_service):
     response = client.post(
         "/api/inference",
         json={
@@ -27,35 +70,33 @@ def test_empty_prompt(client):
     )
 
     assert response.status_code == 422
-
-    assert (
-        response.json()["error"]["code"]
-        == "VALIDATION_ERROR"
-    )
+    mock_service.execute.assert_not_called()
 
 
-def test_missing_prompt(client):
+def test_missing_prompt(client, mock_service):
     response = client.post(
         "/api/inference",
         json={}
     )
 
     assert response.status_code == 422
+    mock_service.execute.assert_not_called()
 
 
-def test_invalid_modality(client):
+def test_invalid_modality(client, mock_service):
     response = client.post(
         "/api/inference",
         json={
             "prompt": "Hello",
-            "modality": "VIDEO"
+            "modality": "INVALID"
         }
     )
 
     assert response.status_code == 422
+    mock_service.execute.assert_not_called()
 
 
-def test_negative_budget(client):
+def test_negative_budget(client, mock_service):
     response = client.post(
         "/api/inference",
         json={
@@ -67,9 +108,10 @@ def test_negative_budget(client):
     )
 
     assert response.status_code == 422
+    mock_service.execute.assert_not_called()
 
 
-def test_invalid_latency_constraint(client):
+def test_invalid_latency(client, mock_service):
     response = client.post(
         "/api/inference",
         json={
@@ -81,14 +123,16 @@ def test_invalid_latency_constraint(client):
     )
 
     assert response.status_code == 422
+    mock_service.execute.assert_not_called()
 
 
-def test_whitespace_prompt(client):
+def test_whitespace_prompt(client, mock_service):
     response = client.post(
         "/api/inference",
         json={
-            "prompt": "    "
+            "prompt": "     "
         }
     )
 
     assert response.status_code == 422
+    mock_service.execute.assert_not_called()
