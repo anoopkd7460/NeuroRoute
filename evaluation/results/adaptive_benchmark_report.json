@@ -1,0 +1,158 @@
+{
+  "calibration_requests": 5,
+  "calibration_executions": 10,
+  "task_group": [
+    "FACTUAL",
+    "SIMPLE",
+    "LOW"
+  ],
+  "minimum_observations_reached": true,
+  "performance_history": {
+    "openai/gpt-oss-120b": {
+      "model_id": "openai/gpt-oss-120b",
+      "observations": 5,
+      "quality": 0.9,
+      "reliability": 1.0,
+      "average_cost_usd": 9.793199999999998e-05,
+      "average_latency_ms": 619.3008999922313
+    },
+    "openai/gpt-oss-20b": {
+      "model_id": "openai/gpt-oss-20b",
+      "observations": 5,
+      "quality": 0.9,
+      "reliability": 1.0,
+      "average_cost_usd": 4.1014000000000004e-05,
+      "average_latency_ms": 505.88273998582736
+    }
+  },
+  "default_model": "openai/gpt-oss-20b",
+  "default_routing_reason": "Selected FAST model for SIMPLE complexity and LOW risk",
+  "adaptive_model": "openai/gpt-oss-20b",
+  "adaptive_routing_reason": "Adaptive routing selected openai/gpt-oss-20b; optimization score=0.9550; historical observations=5",
+  "model_selection_changed": false,
+  "held_out_prompt": "What does TCP stand for?",
+  "held_out_success": true,
+  "held_out_answer": "TCP stands for **Transmission Control Protocol**.",
+  "held_out_metrics": {
+    "latency_ms": 383.009499986656,
+    "estimated_cost_usd": 4.483e-05,
+    "token_usage": {
+      "input_tokens": 107,
+      "output_tokens": 74,
+      "total_tokens": 181
+    },
+    "retry_count": 0,
+    "escalation_count": 0,
+    "max_cost_usd": 0.01,
+    "accounted_cost_usd": 4.483e-05,
+    "remaining_budget_usd": 0.009955170000000001,
+    "budget_utilization": 0.004483,
+    "max_latency_seconds": 60.0,
+    "remaining_time_seconds": 59.61703759996453,
+    "total_attempts": 1,
+    "unknown_attempts": 0,
+    "cost_uncertain": false,
+    "budget_exceeded": false,
+    "deadline_exceeded": false
+  },
+  "calibration_results": [
+    {
+      "prompt": "What does RAM stand for?",
+      "model_id": "openai/gpt-oss-20b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 778.109000006225,
+      "estimated_cost_usd": 4.195e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does RAM stand for?",
+      "model_id": "openai/gpt-oss-120b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 726.4423000160605,
+      "estimated_cost_usd": 0.00010844,
+      "errors": []
+    },
+    {
+      "prompt": "What does URL stand for?",
+      "model_id": "openai/gpt-oss-120b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 434.02589997276664,
+      "estimated_cost_usd": 9.282e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does URL stand for?",
+      "model_id": "openai/gpt-oss-20b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 491.6314999572933,
+      "estimated_cost_usd": 4.483e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does HTML stand for?",
+      "model_id": "openai/gpt-oss-20b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 303.41090000001714,
+      "estimated_cost_usd": 4.1229999999999997e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does HTML stand for?",
+      "model_id": "openai/gpt-oss-120b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 376.1060999822803,
+      "estimated_cost_usd": 7.649e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does DNS stand for?",
+      "model_id": "openai/gpt-oss-120b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 494.39230002462864,
+      "estimated_cost_usd": 0.00010986,
+      "errors": []
+    },
+    {
+      "prompt": "What does DNS stand for?",
+      "model_id": "openai/gpt-oss-20b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 460.045000014361,
+      "estimated_cost_usd": 3.691e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does GPU stand for?",
+      "model_id": "openai/gpt-oss-20b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 533.0401000101119,
+      "estimated_cost_usd": 4.015e-05,
+      "errors": []
+    },
+    {
+      "prompt": "What does GPU stand for?",
+      "model_id": "openai/gpt-oss-120b",
+      "success": true,
+      "quality": 0.9,
+      "latency_ms": 1103.2532000099309,
+      "estimated_cost_usd": 0.00010205,
+      "errors": []
+    }
+  ],
+  "limitations": [
+    "Calibration used genuine provider calls.",
+    "Model selection was forced during calibration to collect observations.",
+    "Calibration history was isolated from the application database.",
+    "Internal verification scores are quality proxies.",
+    "A model switch is not required for adaptive policy execution.",
+    "This is a single held-out routing test."
+  ]
+}

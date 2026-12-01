@@ -1,0 +1,133 @@
+{
+  "run_name": "full_benchmark",
+  "expected_requests": 40,
+  "completed_matched_requests": 40,
+  "total_saved_workflows": 120,
+  "matched_workflows": 120,
+  "benchmark_complete": true,
+  "metadata": {
+    "dataset_sha256": "8e7c23bf8eb58f77262233197a6fc4f2ee96910e5234b9fe83ed387ac00e3b03",
+    "document_sha256": "be43be26720d7b7675ae38bf1a479f00a59b9d239fa0ea7060645e64c8ebdafd",
+    "request_count": 40,
+    "strategies": [
+      "STATIC_FAST",
+      "STATIC_STRONG",
+      "NEUROROUTE"
+    ],
+    "constraints": {
+      "max_cost_usd": 0.01,
+      "max_latency_seconds": 60.0,
+      "max_output_tokens": 4096,
+      "allow_escalation": true
+    },
+    "fast_model": "openai/gpt-oss-20b",
+    "strong_model": "openai/gpt-oss-120b",
+    "judge_model": "openai/gpt-oss-120b",
+    "adaptive_history_enabled": false
+  },
+  "strategy_summary": [
+    {
+      "strategy": "NEUROROUTE",
+      "total_requests": 40,
+      "successful_requests": 40,
+      "failed_requests": 0,
+      "success_rate_percent": 100.0,
+      "average_quality_score": 0.9992820512820513,
+      "quality_coverage_percent": 97.5,
+      "average_latency_ms": 1347.7305749911466,
+      "p95_latency_ms": 3683.5588950023507,
+      "average_successful_latency_ms": 1347.7305749911466,
+      "average_known_cost_usd": 0.00028295849999995,
+      "total_known_cost_usd": 0.011318339999998,
+      "total_accounted_cost_usd": 0.011318339999998,
+      "unknown_cost_requests": 0,
+      "total_known_tokens": 36046.0,
+      "unknown_token_requests": 0,
+      "total_provider_attempts": 48.0,
+      "total_retries": 0.0,
+      "total_escalations": 1.0,
+      "evaluation_success_rate_percent": 97.5,
+      "external_evaluation_cost_usd": 0.013581139999996003,
+      "external_evaluation_unknown_cost_requests": 1
+    },
+    {
+      "strategy": "STATIC_FAST",
+      "total_requests": 40,
+      "successful_requests": 39,
+      "failed_requests": 1,
+      "success_rate_percent": 97.5,
+      "average_quality_score": 0.9689499999999999,
+      "quality_coverage_percent": 100.0,
+      "average_latency_ms": 1078.913172497414,
+      "p95_latency_ms": 1815.4377799830386,
+      "average_successful_latency_ms": 980.7526948697603,
+      "average_known_cost_usd": 0.00015750897435884618,
+      "total_known_cost_usd": 0.006142849999995001,
+      "total_accounted_cost_usd": 0.007639849999995,
+      "unknown_cost_requests": 1,
+      "total_known_tokens": 20180.0,
+      "unknown_token_requests": 1,
+      "total_provider_attempts": 40.0,
+      "total_retries": 0.0,
+      "total_escalations": 0.0,
+      "evaluation_success_rate_percent": 100.0,
+      "external_evaluation_cost_usd": 0.014098199999996,
+      "external_evaluation_unknown_cost_requests": 0
+    },
+    {
+      "strategy": "STATIC_STRONG",
+      "total_requests": 40,
+      "successful_requests": 40,
+      "failed_requests": 0,
+      "success_rate_percent": 100.0,
+      "average_quality_score": 0.9868,
+      "quality_coverage_percent": 100.0,
+      "average_latency_ms": 1665.881467500003,
+      "p95_latency_ms": 5026.637255001697,
+      "average_successful_latency_ms": 1665.881467500003,
+      "average_known_cost_usd": 0.00043705949999985,
+      "total_known_cost_usd": 0.017482379999994,
+      "total_accounted_cost_usd": 0.017482379999994,
+      "unknown_cost_requests": 0,
+      "total_known_tokens": 27852.0,
+      "unknown_token_requests": 0,
+      "total_provider_attempts": 40.0,
+      "total_retries": 0.0,
+      "total_escalations": 0.0,
+      "evaluation_success_rate_percent": 100.0,
+      "external_evaluation_cost_usd": 0.017681669999999,
+      "external_evaluation_unknown_cost_requests": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "STATIC_FAST",
+      "matched_cost_requests": 39,
+      "cost_reduction_percent": -65.0125,
+      "latency_reduction_percent": -24.9156,
+      "matched_quality_requests": 39,
+      "quality_score_difference": 0.030051282051282054,
+      "success_rate_difference_pp": 2.5
+    },
+    {
+      "baseline": "STATIC_STRONG",
+      "matched_cost_requests": 40,
+      "cost_reduction_percent": 35.2586,
+      "latency_reduction_percent": 19.0981,
+      "matched_quality_requests": 39,
+      "quality_score_difference": 0.01215384615384615,
+      "success_rate_difference_pp": 0.0
+    }
+  ],
+  "limitations": [
+    "Quality scores are reference-based LLM estimates, not certified accuracy.",
+    "The STRONG model is also used as the external evaluator.",
+    "Static document baselines receive the complete source document.",
+    "Document indexing time is excluded.",
+    "Unknown costs are not assumed to be zero.",
+    "Cost improvements use requests with known costs for both compared strategies.",
+    "Adaptive routing history is disabled in the primary benchmark.",
+    "External evaluation cost is excluded from inference cost comparisons.",
+    "Negative reduction percentages mean NeuroRoute consumed more resources."
+  ]
+}

@@ -1,0 +1,3 @@
+baseline,matched_cost_requests,cost_reduction_percent,latency_reduction_percent,matched_quality_requests,quality_score_difference,success_rate_difference_pp
+STATIC_FAST,39,-65.0125,-24.9156,39,0.030051282051282054,2.5
+STATIC_STRONG,40,35.2586,19.0981,39,0.01215384615384615,0.0

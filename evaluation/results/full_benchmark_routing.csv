@@ -1,0 +1,5 @@
+route,model_id,count
+FAST,openai/gpt-oss-20b,34
+HYBRID_RAG,openai/gpt-oss-120b,1
+HYBRID_RAG,openai/gpt-oss-20b,3
+STRONG,openai/gpt-oss-120b,2

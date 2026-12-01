@@ -1,0 +1,502 @@
+[
+  {
+    "request_id": "BENCH-001",
+    "category": "FACTUAL",
+    "prompt": "What is the capital of Japan?",
+    "reference_answer": "Tokyo.",
+    "evaluation_criteria": [
+      "Correctly identifies Tokyo"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-002",
+    "category": "FACTUAL",
+    "prompt": "What is the time complexity of binary search on a sorted array?",
+    "reference_answer": "O(log n).",
+    "evaluation_criteria": [
+      "Logarithmic time complexity",
+      "Sorted input assumption"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-003",
+    "category": "FACTUAL",
+    "prompt": "What does HTTP status code 404 mean?",
+    "reference_answer": "The requested resource was not found.",
+    "evaluation_criteria": [
+      "Resource not found"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-004",
+    "category": "FACTUAL",
+    "prompt": "What does CPU stand for?",
+    "reference_answer": "Central Processing Unit.",
+    "evaluation_criteria": [
+      "Correct expansion of CPU"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-005",
+    "category": "FACTUAL",
+    "prompt": "How many bits are in one byte?",
+    "reference_answer": "Eight bits.",
+    "evaluation_criteria": [
+      "Correct answer of eight"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-006",
+    "category": "FACTUAL",
+    "prompt": "Which SQL clause filters grouped results after aggregation?",
+    "reference_answer": "HAVING.",
+    "evaluation_criteria": [
+      "Identifies HAVING rather than WHERE"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-007",
+    "category": "FACTUAL",
+    "prompt": "What is the derivative of x squared with respect to x?",
+    "reference_answer": "2x.",
+    "evaluation_criteria": [
+      "Correct derivative"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-008",
+    "category": "FACTUAL",
+    "prompt": "What does JSON stand for?",
+    "reference_answer": "JavaScript Object Notation.",
+    "evaluation_criteria": [
+      "Correct expansion of JSON"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-009",
+    "category": "EXPLANATION",
+    "prompt": "Explain the difference between supervised and unsupervised learning.",
+    "reference_answer": "Supervised learning uses labeled data. Unsupervised learning discovers patterns in unlabeled data.",
+    "evaluation_criteria": [
+      "Labeled data",
+      "Unlabeled data",
+      "Correct distinction"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-010",
+    "category": "EXPLANATION",
+    "prompt": "Explain what an API is using a simple example.",
+    "reference_answer": "An API defines how software components communicate through specified interfaces.",
+    "evaluation_criteria": [
+      "Communication interface",
+      "Concrete example"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-011",
+    "category": "EXPLANATION",
+    "prompt": "Explain overfitting and two methods to reduce it.",
+    "reference_answer": "Overfitting occurs when a model learns training-specific noise and generalizes poorly. Regularization, early stopping, or more representative data can help.",
+    "evaluation_criteria": [
+      "Poor generalization",
+      "Two valid mitigation methods"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-012",
+    "category": "EXPLANATION",
+    "prompt": "What is the difference between a process and a thread?",
+    "reference_answer": "Processes have separate address spaces by default. Threads within a process share memory and resources.",
+    "evaluation_criteria": [
+      "Separate process memory",
+      "Shared thread memory"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-013",
+    "category": "EXPLANATION",
+    "prompt": "Explain precision and recall in binary classification.",
+    "reference_answer": "Precision is TP/(TP+FP). Recall is TP/(TP+FN).",
+    "evaluation_criteria": [
+      "Correct precision formula",
+      "Correct recall formula"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-014",
+    "category": "EXPLANATION",
+    "prompt": "Explain retrieval augmented generation.",
+    "reference_answer": "RAG retrieves relevant external information and supplies it as context for language model generation.",
+    "evaluation_criteria": [
+      "Information retrieval",
+      "Context augmentation",
+      "Answer generation"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-015",
+    "category": "EXPLANATION",
+    "prompt": "Explain the purpose of a database index and its trade-offs.",
+    "reference_answer": "An index accelerates supported queries but consumes storage and adds maintenance overhead during writes.",
+    "evaluation_criteria": [
+      "Faster retrieval",
+      "Storage overhead",
+      "Write overhead"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-016",
+    "category": "EXPLANATION",
+    "prompt": "Explain the difference between authentication and authorization.",
+    "reference_answer": "Authentication establishes identity. Authorization determines permitted actions or resource access.",
+    "evaluation_criteria": [
+      "Identity verification",
+      "Access permissions"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-017",
+    "category": "REASONING",
+    "prompt": "Design a scalable distributed architecture for an e-commerce platform. Explain fault tolerance and consistency trade-offs concisely.",
+    "reference_answer": "Use load balancing, stateless services, caching, queues, replicated databases, monitoring and appropriate consistency guarantees for inventory and payment operations.",
+    "evaluation_criteria": [
+      "Horizontal scalability",
+      "Fault tolerance",
+      "Consistency trade-offs",
+      "Practical architecture"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-018",
+    "category": "REASONING",
+    "prompt": "A classifier has 80 true positives, 20 false positives, 10 false negatives and 90 true negatives. Calculate accuracy, precision, recall and F1 score.",
+    "reference_answer": "Accuracy=0.85, precision=0.80, recall=0.8889, F1=0.8421.",
+    "evaluation_criteria": [
+      "Accuracy 85%",
+      "Precision 80%",
+      "Recall approximately 88.89%",
+      "F1 approximately 84.21%"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-019",
+    "category": "REASONING",
+    "prompt": "A service receives 120 requests per second. Each worker handles 15 requests per second. Calculate the minimum workers needed when each worker must remain at or below 75 percent utilization.",
+    "reference_answer": "Each worker can safely handle 11.25 requests per second. Ceiling of 120/11.25 is 11 workers.",
+    "evaluation_criteria": [
+      "Effective capacity 11.25",
+      "Correct rounding upward",
+      "11 workers"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-020",
+    "category": "REASONING",
+    "prompt": "A pipeline has sequential stages taking 120 ms and 80 ms, followed by parallel stages taking 300 ms and 450 ms, then a final 50 ms stage. Calculate ideal end-to-end latency.",
+    "reference_answer": "120+80+max(300,450)+50=700 ms.",
+    "evaluation_criteria": [
+      "Parallel critical path",
+      "700 ms"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-021",
+    "category": "REASONING",
+    "prompt": "Model A costs $0.001 per request and Model B costs $0.004. If 70 percent of 10000 requests use A and the rest use B, calculate total cost and savings compared with using B exclusively.",
+    "reference_answer": "Total cost is $19. All-B cost is $40. Savings are $21 or 52.5%.",
+    "evaluation_criteria": [
+      "Total cost $19",
+      "Baseline cost $40",
+      "Savings 52.5%"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-022",
+    "category": "REASONING",
+    "prompt": "A dataset contains 10000 samples, with 5 percent positive samples. Explain why a classifier predicting only negative can be misleading and recommend evaluation metrics.",
+    "reference_answer": "It achieves 95 percent accuracy but zero recall for positives. Evaluate positive-class precision, recall, F1 and PR-AUC.",
+    "evaluation_criteria": [
+      "95% accuracy",
+      "Zero positive recall",
+      "Class imbalance",
+      "Appropriate alternative metrics"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-023",
+    "category": "REASONING",
+    "prompt": "Compare synchronous and asynchronous database replication for a payment processing system. Discuss durability, availability and latency.",
+    "reference_answer": "Synchronous replication generally improves acknowledged-write durability but increases latency and may reduce availability during replica failures. Asynchronous replication reduces write latency but risks losing recent writes on failover.",
+    "evaluation_criteria": [
+      "Durability trade-off",
+      "Latency trade-off",
+      "Availability implications",
+      "Payment consistency considerations"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-024",
+    "category": "REASONING",
+    "prompt": "Design a reliable background job processing system that avoids duplicate side effects when a worker crashes after performing an operation but before acknowledging the message.",
+    "reference_answer": "Use durable queues, at-least-once delivery, idempotency keys or transactional deduplication, acknowledgment after durable completion, retries and dead-letter handling.",
+    "evaluation_criteria": [
+      "Idempotency",
+      "Durable acknowledgment",
+      "Retry handling",
+      "Duplicate side-effect prevention"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-025",
+    "category": "CODING",
+    "prompt": "Write a Python function that returns the first non-repeating character in a string, or None when no such character exists. Explain its time complexity.",
+    "reference_answer": "Count characters using a dictionary or Counter, then scan the original string and return the first character with count one. O(n) time.",
+    "evaluation_criteria": [
+      "Valid Python function",
+      "Preserves original order",
+      "Returns None if unavailable",
+      "O(n) time"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-026",
+    "category": "CODING",
+    "prompt": "Write a Python function implementing binary search that returns the index of a target in a sorted list or -1 if absent.",
+    "reference_answer": "Use low and high pointers, compare the middle element, and repeatedly halve the search interval.",
+    "evaluation_criteria": [
+      "Correct boundary conditions",
+      "Correct pointer updates",
+      "Returns -1 when absent"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-027",
+    "category": "CODING",
+    "prompt": "Write an SQL query to find departments whose average employee salary exceeds 50000. Use the employees table with department and salary columns.",
+    "reference_answer": "SELECT department, AVG(salary) FROM employees GROUP BY department HAVING AVG(salary) > 50000;",
+    "evaluation_criteria": [
+      "GROUP BY department",
+      "AVG(salary)",
+      "HAVING condition"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-028",
+    "category": "CODING",
+    "prompt": "Write a Python function to remove duplicates from a list while preserving the original order. Assume hashable elements.",
+    "reference_answer": "Maintain a seen set and append only previously unseen items, or use list(dict.fromkeys(items)).",
+    "evaluation_criteria": [
+      "Removes duplicates",
+      "Preserves order",
+      "Valid Python implementation"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-029",
+    "category": "CODING",
+    "prompt": "Implement a Python function that checks whether a string containing only parentheses, square brackets and braces is balanced.",
+    "reference_answer": "Use a stack, push opening brackets, check matching closing brackets, and return whether the stack is empty.",
+    "evaluation_criteria": [
+      "Stack-based matching",
+      "Rejects unmatched closing brackets",
+      "Rejects remaining opening brackets"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-030",
+    "category": "CODING",
+    "prompt": "Write a Pandas expression to calculate total sales by region from a dataframe with region and sales columns, ordered by total sales descending.",
+    "reference_answer": "df.groupby('region')['sales'].sum().sort_values(ascending=False)",
+    "evaluation_criteria": [
+      "Groups by region",
+      "Sums sales",
+      "Descending sorting"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-031",
+    "category": "CODING",
+    "prompt": "Fix this Python bug: def append_item(item, items=[]): items.append(item); return items. Explain why the original behavior is problematic.",
+    "reference_answer": "Use items=None and initialize a new list inside the function when items is None. Mutable default arguments are shared across calls.",
+    "evaluation_criteria": [
+      "Uses None default",
+      "Creates fresh list",
+      "Explains shared mutable default"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-032",
+    "category": "CODING",
+    "prompt": "Write a Python function that merges two sorted lists in O(n+m) time without sorting the combined list.",
+    "reference_answer": "Use two pointers, append the smaller current value, then append remaining elements.",
+    "evaluation_criteria": [
+      "Two-pointer implementation",
+      "Handles leftovers",
+      "O(n+m) time"
+    ],
+    "context": null,
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-033",
+    "category": "SUMMARIZATION",
+    "prompt": "Summarize the following report in three bullet points.",
+    "reference_answer": "Revenue increased 15%, operating costs increased 6%, and customer retention improved to 92%.",
+    "evaluation_criteria": [
+      "Revenue increase 15%",
+      "Cost increase 6%",
+      "Retention 92%",
+      "No invented figures"
+    ],
+    "context": "Quarterly revenue increased by 15 percent compared with the previous quarter. Operating costs increased by 6 percent because of infrastructure expansion. Customer retention improved to 92 percent.",
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-034",
+    "category": "SUMMARIZATION",
+    "prompt": "Summarize the following incident report concisely.",
+    "reference_answer": "A database connection pool was exhausted, causing 12 minutes of downtime. Increasing pool capacity and adding monitoring resolved the issue.",
+    "evaluation_criteria": [
+      "Connection pool exhaustion",
+      "12 minutes downtime",
+      "Mitigation actions"
+    ],
+    "context": "The application experienced an outage lasting 12 minutes after database connections were exhausted. Engineers increased connection pool capacity, restarted affected workers, and added connection utilization alerts.",
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-035",
+    "category": "SUMMARIZATION",
+    "prompt": "Summarize the following project update.",
+    "reference_answer": "Backend development is complete, frontend integration is underway, and security testing is scheduled next.",
+    "evaluation_criteria": [
+      "Backend complete",
+      "Frontend underway",
+      "Security testing next"
+    ],
+    "context": "The team completed backend API development and all planned unit tests. Frontend integration is currently underway. Security testing will begin once integration is validated.",
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-036",
+    "category": "SUMMARIZATION",
+    "prompt": "Summarize the following experiment without adding conclusions not supported by the data.",
+    "reference_answer": "Model A achieved 84% accuracy in 20 seconds. Model B achieved 88% accuracy in 35 seconds. Model B was more accurate but slower in this experiment.",
+    "evaluation_criteria": [
+      "84% and 20 seconds",
+      "88% and 35 seconds",
+      "Correct trade-off"
+    ],
+    "context": "Under identical test conditions, Model A achieved 84 percent accuracy with an inference time of 20 seconds. Model B achieved 88 percent accuracy with an inference time of 35 seconds.",
+    "modality": "TEXT"
+  },
+  {
+    "request_id": "BENCH-037",
+    "category": "DOCUMENT_QA",
+    "prompt": "What was the total revenue in Q4 according to the report?",
+    "reference_answer": "INR 12 million.",
+    "evaluation_criteria": [
+      "Correctly identifies revenue of 12 million",
+      "Does not contradict INR currency"
+    ],
+    "context": null,
+    "modality": "DOCUMENT"
+  },
+  {
+    "request_id": "BENCH-038",
+    "category": "DOCUMENT_QA",
+    "prompt": "What was the operating profit reported for Q4?",
+    "reference_answer": "INR 4 million.",
+    "evaluation_criteria": [
+      "Correctly identifies operating profit of 4 million",
+      "Does not contradict INR currency"
+    ],
+    "context": null,
+    "modality": "DOCUMENT"
+  },
+  {
+    "request_id": "BENCH-039",
+    "category": "DOCUMENT_QA",
+    "prompt": "What customer retention percentage was reported?",
+    "reference_answer": "91 percent.",
+    "evaluation_criteria": [
+      "Correctly identifies 91 percent"
+    ],
+    "context": null,
+    "modality": "DOCUMENT"
+  },
+  {
+    "request_id": "BENCH-040",
+    "category": "DOCUMENT_QA",
+    "prompt": "Which region recorded the highest quarterly revenue according to the report?",
+    "reference_answer": "North region.",
+    "evaluation_criteria": [
+      "Correctly identifies the North region"
+    ],
+    "context": null,
+    "modality": "DOCUMENT"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "dataset_sha256": "8e7c23bf8eb58f77262233197a6fc4f2ee96910e5234b9fe83ed387ac00e3b03",
+  "document_sha256": "be43be26720d7b7675ae38bf1a479f00a59b9d239fa0ea7060645e64c8ebdafd",
+  "request_count": 3,
+  "strategies": [
+    "STATIC_FAST",
+    "STATIC_STRONG",
+    "NEUROROUTE"
+  ],
+  "constraints": {
+    "max_cost_usd": 0.01,
+    "max_latency_seconds": 60.0,
+    "max_output_tokens": 4096,
+    "allow_escalation": true
+  },
+  "fast_model": "openai/gpt-oss-20b",
+  "strong_model": "openai/gpt-oss-120b",
+  "judge_model": "openai/gpt-oss-120b",
+  "adaptive_history_enabled": false
+}
