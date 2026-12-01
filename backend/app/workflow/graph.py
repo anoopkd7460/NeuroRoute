@@ -1,3 +1,5 @@
+from app.verification.semantic_verifier import SemanticVerifier
+
 from app.workflow.nodes.multimodal_node import MultimodalNode
 
 from time import perf_counter
@@ -73,8 +75,11 @@ class GraphCompiler:
 
         self.retrieval_node = RetrievalNode()
 
-        self.verification_node = (
-            VerificationNode()
+        self.verification_node = VerificationNode(
+            semantic_verifier=SemanticVerifier(
+                provider,
+                registry
+            )
         )
 
         self.escalation_node = EscalationNode(

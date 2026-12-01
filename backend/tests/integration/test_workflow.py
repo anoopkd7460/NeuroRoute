@@ -73,11 +73,30 @@ def provider():
 
     provider = MagicMock()
 
-    provider.generate.side_effect = (
-        lambda request: make_response(
+    def generate(request):
+
+        if request.messages[0].content.startswith(
+            "You are a strict answer evaluator."
+        ):
+            return make_response(
+                model_id=request.model_id,
+                content='{"relevance": 1.0, "correctness": 1.0, "grounding": 1.0, "reasons": ["Answer is correct and supported"]}'
+            )
+
+        if "distributed architecture" in request.messages[-1].content:
+            return make_response(
+                model_id=request.model_id,
+                content=(
+                    "Use load balancing, horizontal scaling, "
+                    "caching and fault-tolerant services."
+                )
+            )
+
+        return make_response(
             model_id=request.model_id
         )
-    )
+
+    provider.generate.side_effect = generate
 
     return provider
 
