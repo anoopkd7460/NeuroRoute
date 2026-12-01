@@ -25,6 +25,46 @@ class Settings(BaseSettings):
     VISION_MODEL_ID: str = ""
     AUDIO_MODEL_ID: str = ""
 
+    FAST_INPUT_PRICE_PER_MILLION: float = Field(
+        default=0.17,
+        ge=0
+    )
+
+    FAST_OUTPUT_PRICE_PER_MILLION: float = Field(
+        default=0.36,
+        ge=0
+    )
+
+    STRONG_INPUT_PRICE_PER_MILLION: float = Field(
+        default=0.33,
+        ge=0
+    )
+
+    STRONG_OUTPUT_PRICE_PER_MILLION: float = Field(
+        default=0.71,
+        ge=0
+    )
+
+    FAST_CONTEXT_LIMIT: int = Field(
+        default=131072,
+        gt=0
+    )
+
+    STRONG_CONTEXT_LIMIT: int = Field(
+        default=131072,
+        gt=0
+    )
+
+    FAST_MAX_COMPLETION_TOKENS: int = Field(
+        default=65536,
+        gt=0
+    )
+
+    STRONG_MAX_COMPLETION_TOKENS: int = Field(
+        default=65536,
+        gt=0
+    )
+
     DATABASE_URL: str = (
         f"sqlite:///{(PROJECT_ROOT / 'data/neuroroute.db').as_posix()}"
     )
