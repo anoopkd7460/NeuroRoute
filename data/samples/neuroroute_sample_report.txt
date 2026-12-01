@@ -1,0 +1,42 @@
+NEUROROUTE DEMONSTRATION DATASET
+Synthetic Quarterly Business Report
+Financial Year 2026
+
+This is a synthetic document created for testing document retrieval and grounded question answering. It does not represent an actual company.
+
+QUARTERLY FINANCIAL PERFORMANCE
+
+Total revenue for Q4 was INR 12 million.
+Revenue in Q3 was INR 10 million.
+Total operating expenses in Q4 were INR 8 million.
+Operating profit in Q4 was INR 4 million.
+
+REGIONAL PERFORMANCE
+
+North region generated INR 4.5 million in revenue.
+South region generated INR 3 million in revenue.
+West region generated INR 2.8 million in revenue.
+East region generated INR 1.7 million in revenue.
+
+North region recorded the highest quarterly revenue.
+
+CUSTOMER PERFORMANCE
+
+The company acquired 1,250 new customers during Q4.
+Customer retention was 91 percent.
+Average customer satisfaction was 4.3 out of 5.
+
+OPERATIONAL PERFORMANCE
+
+Average order processing time decreased from 48 hours to 30 hours.
+Product return rate was 2.4 percent.
+On-time delivery rate was 96 percent.
+
+STRATEGIC RECOMMENDATIONS
+
+Improve inventory forecasting in the East region.
+Expand customer support capacity in the North region.
+Invest in automated order processing.
+Continue monitoring customer retention and operating expenses.
+
+END OF REPORT

@@ -1,3 +1,5 @@
+import re
+
 from app.api.schemas.graph import (
     GraphNode,
     NodeStatus
@@ -22,37 +24,36 @@ class VerificationNode:
         node: GraphNode
     ) -> NodeResult:
 
-        source_id = node.dependencies[0]
-
         candidate = state["results"].get(
-            source_id
+            node.dependencies[0]
+        )
+
+        threshold = float(
+            node.configuration.get(
+                "threshold",
+                0.75
+            )
         )
 
         reasons = []
 
         score = 0.0
 
-        if candidate is None:
+        if (
+            candidate is None
+            or candidate.status
+            != NodeStatus.SUCCESS
+            or not candidate.content
+            or not candidate.content.strip()
+        ):
 
             reasons.append(
-                "Model result is missing"
-            )
-
-        elif candidate.status != NodeStatus.SUCCESS:
-
-            reasons.append(
-                "Model execution did not succeed"
-            )
-
-        elif not candidate.content:
-
-            reasons.append(
-                "Model returned no answer"
+                "No usable model answer"
             )
 
         else:
 
-            score = 0.60
+            score += 0.60
 
             reasons.append(
                 "Non-empty answer received"
@@ -72,54 +73,131 @@ class VerificationNode:
                     "Model response may be incomplete"
                 )
 
-        mode = node.configuration.get(
-            "mode",
-            "STANDARD"
-        )
+        passed = score >= threshold
 
-        threshold = float(
-            node.configuration.get(
-                "threshold",
-                0.75
+        if state["analysis"].retrieval_required:
+
+            fusion = state["results"].get(
+                "retrieval_fusion"
             )
-        )
 
-        passed = (
-            score >= threshold
-            and candidate is not None
-            and candidate.status == NodeStatus.SUCCESS
-            and bool(candidate.content)
-        )
+            hits = (
+                fusion.retrieval_hits
+                if fusion is not None
+                else []
+            )
 
-        if mode == "EVIDENCE":
+            answer = (
+                candidate.content
+                if candidate and candidate.content
+                else ""
+            )
+
+            references = set(
+                re.findall(
+                    r"\[S(\d+)\]",
+                    answer
+                )
+            )
+
+            allowed = {
+                str(index)
+                for index in range(
+                    1,
+                    len(hits) + 1
+                )
+            }
+
+            if not hits:
+
+                passed = False
+
+                score = min(
+                    score,
+                    0.40
+                )
+
+                reasons.append(
+                    "No retrieved document evidence"
+                )
+
+            elif not references:
+
+                passed = False
+
+                score = min(
+                    score,
+                    0.60
+                )
+
+                reasons.append(
+                    "Answer contains no source citations"
+                )
+
+            elif not references.issubset(
+                allowed
+            ):
+
+                passed = False
+
+                score = min(
+                    score,
+                    0.60
+                )
+
+                reasons.append(
+                    "Answer references unknown sources"
+                )
+
+            else:
+
+                reasons.append(
+                    "All recognized source citations "
+                    "reference retrieved document chunks"
+                )
+
+            reasons.append(
+                "Citation structure checked; "
+                "semantic claim support has not "
+                "been established"
+            )
+
+        else:
+
+            reasons.append(
+                "Preliminary structural check only; "
+                "factual accuracy has not been established"
+            )
+
+        if (
+            state["analysis"].risk_level
+            == RiskLevel.HIGH
+        ):
 
             passed = False
 
-            reasons.append(
-                "Evidence grounding is not implemented"
+            score = min(
+                score,
+                0.60
             )
 
-        if state["analysis"].risk_level == RiskLevel.HIGH:
-
-            passed = False
-
             reasons.append(
-                "High-risk semantic verification "
-                "is not available yet"
+                "High-risk request requires "
+                "semantic verification"
             )
 
-        reasons.append(
-            "Preliminary structural check only; "
-            "factual accuracy has not been established"
+        verification = VerificationResult(
+            passed=passed,
+            confidence_score=round(
+                score,
+                4
+            ),
+            reasons=reasons,
+            escalation_required=not passed
         )
 
         return NodeResult(
             node_id=node.node_id,
             status=NodeStatus.SUCCESS,
-            verification=VerificationResult(
-                passed=passed,
-                confidence_score=round(score, 4),
-                reasons=reasons,
-                escalation_required=not passed
-            )
+            verification=verification
         )

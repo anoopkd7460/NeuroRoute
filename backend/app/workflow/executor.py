@@ -1,3 +1,5 @@
+import re
+
 from time import perf_counter
 
 from app.api.schemas.graph import (
@@ -15,34 +17,20 @@ from app.intelligence.request_analyzer import (
     get_request_analyzer
 )
 
-from app.models.base_provider import (
-    BaseProvider
-)
-
-from app.models.groq_provider import (
-    GroqProvider
-)
+from app.models.base_provider import BaseProvider
+from app.models.groq_provider import GroqProvider
 
 from app.models.registry import (
     ModelRegistry,
     get_model_registry
 )
 
-from app.optimization.metrics import (
-    MetricsCollector
-)
+from app.optimization.metrics import MetricsCollector
 
-from app.planner.graph_planner import (
-    GraphPlanner
-)
+from app.planner.graph_planner import GraphPlanner
+from app.planner.routing_policy import RoutingPolicy
 
-from app.planner.routing_policy import (
-    RoutingPolicy
-)
-
-from app.workflow.graph import (
-    GraphCompiler
-)
+from app.workflow.graph import GraphCompiler
 
 from app.workflow.state import (
     NodeResult,
@@ -116,11 +104,8 @@ class GraphExecutor:
 
         state = create_initial_state(
             request=request,
-
             analysis=analysis,
-
             plan=plan,
-
             started_at=started_at
         )
 
@@ -141,6 +126,50 @@ class GraphExecutor:
         return self.build_result(
             final_state
         )
+
+    @staticmethod
+    def build_sources(
+        results: dict[str, NodeResult],
+        answer: str | None
+    ) -> list[dict]:
+
+        fusion = results.get(
+            "retrieval_fusion"
+        )
+
+        if fusion is None:
+            return []
+
+        cited = set(
+            re.findall(
+                r"\[S(\d+)\]",
+                answer or ""
+            )
+        )
+
+        sources = []
+
+        for index, hit in enumerate(
+            fusion.retrieval_hits,
+            start=1
+        ):
+
+            chunk = hit.chunk
+
+            sources.append({
+                "source_id": f"S{index}",
+                "document_id": chunk.document_id,
+                "chunk_id": chunk.chunk_id,
+                "filename": chunk.filename,
+                "page_number": chunk.page_number,
+                "text": chunk.text,
+                "retrieval_method": hit.retrieval_method,
+                "score": hit.score,
+                "rank": hit.rank,
+                "cited": str(index) in cited
+            })
+
+        return sources
 
     def build_result(
         self,
@@ -169,27 +198,20 @@ class GraphExecutor:
         )
 
         for node in final_graph.nodes:
-
-            result = results[node.node_id]
-
-            node.status = result.status
+            node.status = (
+                results[node.node_id].status
+            )
 
         completed = [
-
             node.node_id
-
             for node in final_graph.nodes
-
             if results[node.node_id].status
             == NodeStatus.SUCCESS
         ]
 
         failed = [
-
             node.node_id
-
             for node in final_graph.nodes
-
             if results[node.node_id].status in {
                 NodeStatus.FAILED,
                 NodeStatus.BUDGET_EXCEEDED
@@ -197,11 +219,8 @@ class GraphExecutor:
         ]
 
         skipped = [
-
             node.node_id
-
             for node in final_graph.nodes
-
             if results[node.node_id].status
             == NodeStatus.SKIPPED
         ]
@@ -216,7 +235,6 @@ class GraphExecutor:
 
         used_escalation = (
             escalation is not None
-
             and escalation.status
             == NodeStatus.SUCCESS
         )
@@ -228,21 +246,15 @@ class GraphExecutor:
         )
 
         verification_node = (
-
             results.get("final_verification")
-
             if "final_verification"
             in state["results"]
-
             else results.get("verification")
         )
 
         verification = (
-
             verification_node.verification
-
             if verification_node is not None
-
             else None
         )
 
@@ -255,9 +267,7 @@ class GraphExecutor:
         )
 
         budget_exceeded = (
-
             metrics.budget_exceeded
-
             or any(
                 result.status
                 == NodeStatus.BUDGET_EXCEEDED
@@ -268,43 +278,28 @@ class GraphExecutor:
         metrics.budget_exceeded = budget_exceeded
 
         success = (
-
             terminal is not None
-
             and terminal.status
             == NodeStatus.SUCCESS
-
             and candidate is not None
-
             and candidate.status
             == NodeStatus.SUCCESS
-
             and bool(candidate.content)
-
             and not budget_exceeded
-
             and not metrics.deadline_exceeded
         )
 
         status = (
-
             ExecutionStatus.BUDGET_EXCEEDED
-
             if budget_exceeded
-
             else ExecutionStatus.SUCCESS
-
             if success
-
             else ExecutionStatus.FAILED
         )
 
         errors = [
-
             f"{node_id}: {result.error}"
-
             for node_id, result in results.items()
-
             if result.error
         ]
 
@@ -321,6 +316,17 @@ class GraphExecutor:
                 "or further inference blocked"
             )
 
+        answer = (
+            candidate.content
+            if success
+            else None
+        )
+
+        sources = self.build_sources(
+            results,
+            answer
+        )
+
         return WorkflowResult(
             success=success,
 
@@ -328,17 +334,11 @@ class GraphExecutor:
 
             status=status,
 
-            answer=(
-                candidate.content
-                if success
-                else None
-            ),
+            answer=answer,
 
             route=plan.route,
 
-            routing_reason=(
-                plan.routing_reason
-            ),
+            routing_reason=plan.routing_reason,
 
             selected_model=(
                 candidate.model_id
@@ -357,6 +357,8 @@ class GraphExecutor:
             graph=final_graph.model_dump(
                 mode="json"
             ),
+
+            sources=sources,
 
             errors=errors,
 
@@ -380,5 +382,4 @@ class GraphExecutor:
             )
 
             if close is not None:
-
                 close()
