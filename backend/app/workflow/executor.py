@@ -6,10 +6,8 @@ from app.api.schemas.graph import (
 )
 
 from app.api.schemas.inference import (
-    ExecutionMetrics,
     ExecutionStatus,
-    InferenceRequest,
-    TokenUsage
+    InferenceRequest
 )
 
 from app.intelligence.request_analyzer import (
@@ -28,6 +26,10 @@ from app.models.groq_provider import (
 from app.models.registry import (
     ModelRegistry,
     get_model_registry
+)
+
+from app.optimization.metrics import (
+    MetricsCollector
 )
 
 from app.planner.graph_planner import (
@@ -88,6 +90,8 @@ class GraphExecutor:
             self.registry
         )
 
+        self.metrics_collector = MetricsCollector()
+
     def execute(
         self,
         request: InferenceRequest,
@@ -112,8 +116,11 @@ class GraphExecutor:
 
         state = create_initial_state(
             request=request,
+
             analysis=analysis,
+
             plan=plan,
+
             started_at=started_at
         )
 
@@ -209,6 +216,7 @@ class GraphExecutor:
 
         used_escalation = (
             escalation is not None
+
             and escalation.status
             == NodeStatus.SUCCESS
         )
@@ -242,11 +250,22 @@ class GraphExecutor:
             plan.terminal_node
         )
 
-        budget_exceeded = any(
-            result.status
-            == NodeStatus.BUDGET_EXCEEDED
-            for result in results.values()
+        metrics = self.metrics_collector.collect(
+            state["budget"]
         )
+
+        budget_exceeded = (
+
+            metrics.budget_exceeded
+
+            or any(
+                result.status
+                == NodeStatus.BUDGET_EXCEEDED
+                for result in results.values()
+            )
+        )
+
+        metrics.budget_exceeded = budget_exceeded
 
         success = (
 
@@ -263,6 +282,8 @@ class GraphExecutor:
             and bool(candidate.content)
 
             and not budget_exceeded
+
+            and not metrics.deadline_exceeded
         )
 
         status = (
@@ -278,72 +299,6 @@ class GraphExecutor:
             else ExecutionStatus.FAILED
         )
 
-        model_results = [
-
-            result
-
-            for result in state["results"].values()
-
-            if result.model_id is not None
-        ]
-
-        reported_usage = [
-
-            result.token_usage
-
-            for result in model_results
-
-            if result.token_usage is not None
-        ]
-
-        usage_complete = (
-
-            bool(model_results)
-
-            and len(reported_usage)
-            == len(model_results)
-
-            and all(
-                result.retry_count == 0
-                for result in model_results
-            )
-        )
-
-        usage = None
-
-        if usage_complete:
-
-            usage = TokenUsage(
-                input_tokens=sum(
-                    item.input_tokens
-                    for item in reported_usage
-                ),
-                output_tokens=sum(
-                    item.output_tokens
-                    for item in reported_usage
-                ),
-                total_tokens=sum(
-                    item.total_tokens
-                    for item in reported_usage
-                )
-            )
-
-        cost = 0.0
-
-        if any(
-            result.estimated_cost is None
-            for result in model_results
-        ):
-
-            cost = None
-
-        elif model_results:
-
-            cost = sum(
-                result.estimated_cost
-                for result in model_results
-            )
-
         errors = [
 
             f"{node_id}: {result.error}"
@@ -352,6 +307,19 @@ class GraphExecutor:
 
             if result.error
         ]
+
+        if metrics.deadline_exceeded:
+
+            errors.append(
+                "Execution deadline exceeded"
+            )
+
+        if metrics.budget_exceeded:
+
+            errors.append(
+                "Execution budget exceeded "
+                "or further inference blocked"
+            )
 
         return WorkflowResult(
             success=success,
@@ -384,31 +352,7 @@ class GraphExecutor:
 
             verification=verification,
 
-            metrics=ExecutionMetrics(
-
-                latency_ms=(
-                    perf_counter()
-                    - state["started_at"]
-                ) * 1000,
-
-                estimated_cost_usd=cost,
-
-                token_usage=usage,
-
-                retry_count=sum(
-                    result.retry_count
-                    for result in results.values()
-                ),
-
-                escalation_count=int(
-                    escalation is not None
-                    and escalation.model_id is not None
-                    and escalation.status in {
-                        NodeStatus.SUCCESS,
-                        NodeStatus.FAILED
-                    }
-                )
-            ),
+            metrics=metrics,
 
             graph=final_graph.model_dump(
                 mode="json"

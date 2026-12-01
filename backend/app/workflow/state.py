@@ -15,13 +15,18 @@ from app.api.schemas.inference import (
     VerificationResult
 )
 
+from app.core.config import get_settings
+
 from app.intelligence.request_analyzer import (
     RequestAnalysis
 )
 
+from app.optimization.budget_manager import (
+    BudgetManager
+)
+
 
 class NodeResult(BaseModel):
-
     node_id: str
 
     status: NodeStatus
@@ -60,7 +65,6 @@ def merge_results(
 
 
 class WorkflowState(TypedDict):
-
     execution_id: str
 
     request: InferenceRequest
@@ -76,9 +80,10 @@ class WorkflowState(TypedDict):
 
     started_at: float
 
+    budget: BudgetManager
+
 
 class WorkflowResult(InferenceResponse):
-
     node_results: dict[str, NodeResult] = Field(
         default_factory=dict
     )
@@ -103,11 +108,25 @@ def create_initial_state(
     started_at: float
 ) -> WorkflowState:
 
+    settings = get_settings()
+
+    budget = BudgetManager(
+        max_cost_usd=(
+            request.constraints.max_cost_usd
+        ),
+        max_latency_seconds=min(
+            request.constraints.max_latency_seconds,
+            settings.EXECUTION_TIMEOUT_SECONDS
+        ),
+        started_at=started_at
+    )
+
     return {
         "execution_id": str(uuid4()),
         "request": request,
         "analysis": analysis,
         "plan": plan,
         "results": {},
-        "started_at": started_at
+        "started_at": started_at,
+        "budget": budget
     }
