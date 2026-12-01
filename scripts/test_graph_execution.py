@@ -38,6 +38,9 @@ def main():
                 "Design a distributed inference "
                 "architecture and explain how to "
                 "optimize its latency."
+            ),
+            constraints=ExecutionConstraints(
+                max_output_tokens=4096,
             )
         ),
 
