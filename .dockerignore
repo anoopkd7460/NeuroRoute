@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.env
+**/node_modules
+**/dist
+*.db
+*.sqlite
+*.sqlite3
+*.log
+data/processed
+data/documents
+demo
