@@ -25,16 +25,14 @@ from app.optimization.budget_manager import (
     BudgetManager
 )
 
+from app.retrieval.schemas import RetrievalHit
+
 
 class NodeResult(BaseModel):
     node_id: str
-
     status: NodeStatus
-
     content: str | None = None
-
     model_id: str | None = None
-
     token_usage: TokenUsage | None = None
 
     latency_ms: float = Field(
@@ -43,14 +41,14 @@ class NodeResult(BaseModel):
     )
 
     estimated_cost: float | None = None
-
     retry_count: int = 0
-
     finish_reason: str | None = None
-
     verification: VerificationResult | None = None
-
     error: str | None = None
+
+    retrieval_hits: list[RetrievalHit] = Field(
+        default_factory=list
+    )
 
 
 def merge_results(
@@ -66,11 +64,8 @@ def merge_results(
 
 class WorkflowState(TypedDict):
     execution_id: str
-
     request: InferenceRequest
-
     analysis: RequestAnalysis
-
     plan: ExecutionGraph
 
     results: Annotated[
@@ -79,11 +74,11 @@ class WorkflowState(TypedDict):
     ]
 
     started_at: float
-
     budget: BudgetManager
 
 
 class WorkflowResult(InferenceResponse):
+
     node_results: dict[str, NodeResult] = Field(
         default_factory=dict
     )
