@@ -1,3 +1,13 @@
+from app.storage.performance_store import (
+    PerformanceObservation,
+    PerformanceStore,
+    get_performance_store
+)
+
+from app.core.logging import get_logger
+
+logger = get_logger(__name__)
+
 import re
 
 from time import perf_counter
@@ -46,7 +56,8 @@ class GraphExecutor:
         self,
         provider: BaseProvider | None = None,
         registry: ModelRegistry | None = None,
-        planner: GraphPlanner | None = None
+        planner: GraphPlanner | None = None,
+        performance_store: PerformanceStore | None = None
     ):
 
         self.registry = (
@@ -65,11 +76,35 @@ class GraphExecutor:
 
         self.analyzer = get_request_analyzer()
 
+        self.performance_store = performance_store
+
+        if (
+            self.performance_store is None
+            and provider is None
+            and registry is None
+            and planner is None
+        ):
+
+            try:
+
+                self.performance_store = (
+                    get_performance_store()
+                )
+
+            except Exception:
+
+                logger.warning(
+                    "Performance history unavailable"
+                )
+
         self.planner = (
             planner
             if planner is not None
             else GraphPlanner(
-                RoutingPolicy(self.registry)
+                RoutingPolicy(
+                    self.registry,
+                    performance_store=self.performance_store
+                )
             )
         )
 
@@ -123,9 +158,136 @@ class GraphExecutor:
             }
         )
 
-        return self.build_result(
+        result = self.build_result(
             final_state
         )
+
+        self.record_performance(final_state)
+
+        return result
+
+    def record_performance(
+        self,
+        state: WorkflowState
+    ):
+
+        if self.performance_store is None:
+            return
+
+        analysis = state["analysis"]
+        results = state["results"]
+        records = state["budget"].records()
+
+        stages = [
+            ("primary_inference", "verification"),
+            ("escalation", "final_verification")
+        ]
+
+        for inference_id, verification_id in stages:
+
+            candidate = results.get(inference_id)
+
+            if (
+                candidate is None
+                or candidate.model_id is None
+                or candidate.status == NodeStatus.SKIPPED
+            ):
+                continue
+
+            attempts = [
+                record
+                for record in records
+                if record.node_id == inference_id
+            ]
+
+            if not attempts:
+                continue
+
+            verification_node = results.get(
+                verification_id
+            )
+
+            verification = (
+                verification_node.verification
+                if verification_node is not None
+                else None
+            )
+
+            reliable = (
+                candidate.status == NodeStatus.SUCCESS
+                and candidate.finish_reason == "stop"
+            )
+
+            quality = (
+                verification.confidence_score
+                if reliable and verification is not None
+                else 0.0
+            )
+
+            verification_type = (
+                "SEMANTIC"
+                if verification is not None
+                and any(
+                    reason.startswith("Relevance:")
+                    for reason in verification.reasons
+                )
+                else "STRUCTURAL"
+                if verification is not None
+                else "UNAVAILABLE"
+            )
+
+            stage_records = [
+                record
+                for record in records
+                if record.node_id in {
+                    inference_id,
+                    verification_id
+                }
+            ]
+
+            observation = PerformanceObservation(
+                execution_id=state["execution_id"],
+                node_id=inference_id,
+                task_category=analysis.task_category.value,
+                complexity=analysis.complexity.value,
+                risk_level=analysis.risk_level.value,
+                model_id=candidate.model_id,
+                quality=quality,
+                reliable=reliable,
+
+                cost_usd=sum(
+                    record.estimated_cost_usd
+                    for record in stage_records
+                ),
+
+                latency_ms=(
+                    candidate.latency_ms
+                    + (
+                        verification_node.latency_ms
+                        if verification_node is not None
+                        else 0.0
+                    )
+                ),
+
+                verification_type=verification_type,
+
+                cost_uncertain=any(
+                    record.cost_uncertain
+                    for record in stage_records
+                )
+            )
+
+            try:
+
+                self.performance_store.record(
+                    observation
+                )
+
+            except Exception:
+
+                logger.warning(
+                    "Unable to persist performance observation"
+                )
 
     @staticmethod
     def build_sources(
