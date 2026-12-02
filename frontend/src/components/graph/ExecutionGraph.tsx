@@ -35,12 +35,12 @@ const nodeTypes = {
 const EMPTY_RESULTS: Record<string, ExecutionNodeResult> = {}
 
 const legend = [
-  { label: 'Success', color: '#4ade80' },
-  { label: 'Failed', color: '#f87171' },
-  { label: 'Running', color: '#60a5fa' },
+  { label: 'Success', color: '#16856a' },
+  { label: 'Failed', color: '#c24152' },
+  { label: 'Running', color: '#2563eb' },
   { label: 'Skipped', color: '#64748b' },
-  { label: 'Pending', color: '#fbbf24' },
-  { label: 'Budget exceeded', color: '#fb923c' },
+  { label: 'Pending', color: '#b7791f' },
+  { label: 'Budget exceeded', color: '#c26b25' },
 ]
 
 export default function ExecutionGraph({
@@ -92,7 +92,7 @@ export default function ExecutionGraph({
         {legend.map(item => (
           <div
             key={item.label}
-            className="flex items-center gap-2 text-xs text-slate-400"
+            className="flex items-center gap-2 text-xs text-slate-600"
           >
             <span
               className="w-2.5 h-2.5 rounded-full"
@@ -105,7 +105,7 @@ export default function ExecutionGraph({
 
       </div>
 
-      <div className="h-[600px] rounded-xl border border-slate-800 overflow-hidden bg-[#080d19]">
+      <div className="nr-flow-viewport rounded-xl border border-slate-200 overflow-hidden bg-[#fafafe]">
 
         <ReactFlow
           key={graph.graph_id}
@@ -127,7 +127,7 @@ export default function ExecutionGraph({
             variant={BackgroundVariant.Dots}
             gap={20}
             size={1}
-            color="#263247"
+            color="#d8dbe7"
           />
 
           <Controls />
@@ -156,7 +156,7 @@ export default function ExecutionGraph({
       </div>
 
       {selectedNode && (
-        <div className="rounded-xl border border-slate-700 bg-[#0b1220] p-4">
+        <div className="rounded-xl border border-slate-200 bg-[#f8f8fc] p-4">
 
           <h4 className="font-semibold">
             {selectedNode.display_name}

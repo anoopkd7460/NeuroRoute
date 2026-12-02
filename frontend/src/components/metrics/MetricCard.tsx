@@ -14,28 +14,16 @@ export default function MetricCard({
   icon: Icon,
 }: MetricCardProps) {
   return (
-    <div className="panel">
+    <article className="nr-editorial-metric">
+      <div className="nr-editorial-metric-top">
+        <span>{title}</span>
 
-      <div className="flex items-center justify-between gap-3">
-
-        <p className="text-sm text-slate-400">
-          {title}
-        </p>
-
-        <div className="p-2 rounded-lg bg-indigo-500/10">
-          <Icon size={19} className="text-indigo-400" />
-        </div>
-
+        <Icon size={20} strokeWidth={1.5} />
       </div>
 
-      <p className="text-3xl font-bold mt-4">
-        {value}
-      </p>
+      <strong>{value}</strong>
 
-      <p className="text-xs text-slate-500 mt-3">
-        {description}
-      </p>
-
-    </div>
+      <p>{description}</p>
+    </article>
   )
 }

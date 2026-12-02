@@ -37,12 +37,12 @@ const icons = {
 }
 
 const statusColors: Record<string, string> = {
-  SUCCESS: '#4ade80',
-  FAILED: '#f87171',
-  RUNNING: '#60a5fa',
+  SUCCESS: '#16856a',
+  FAILED: '#c24152',
+  RUNNING: '#2563eb',
   SKIPPED: '#64748b',
-  PENDING: '#fbbf24',
-  BUDGET_EXCEEDED: '#fb923c',
+  PENDING: '#b7791f',
+  BUDGET_EXCEEDED: '#c26b25',
 }
 
 export default function ExecutionNode({
@@ -63,7 +63,7 @@ export default function ExecutionNode({
 
   return (
     <div
-      className="rounded-xl bg-[#111a2b] p-4 text-slate-200"
+      className="nr-execution-node rounded-xl bg-white p-4 text-slate-800"
       style={{
         width: 240,
         border: `1.5px solid ${color}`,
@@ -105,16 +105,16 @@ export default function ExecutionNode({
       </div>
 
       {model && (
-        <p className="text-xs text-slate-400 break-all mt-2">
+        <p className="text-xs text-slate-600 break-all mt-2">
           {model}
         </p>
       )}
 
       {result && status !== 'SKIPPED' && (
-        <div className="mt-3 pt-2 border-t border-slate-700 space-y-1">
+        <div className="mt-3 pt-2 border-t border-slate-200 space-y-1">
 
           <div className="flex justify-between text-xs">
-            <span className="text-slate-400">
+            <span className="text-slate-600">
               Latency
             </span>
 
@@ -126,7 +126,7 @@ export default function ExecutionNode({
           {result.estimated_cost != null && (
             <div className="flex justify-between text-xs">
 
-              <span className="text-slate-400">
+              <span className="text-slate-600">
                 Cost
               </span>
 
@@ -142,8 +142,8 @@ export default function ExecutionNode({
               className="text-xs"
               style={{
                 color: result.verification.passed
-                  ? '#4ade80'
-                  : '#f87171',
+                  ? '#16856a'
+                  : '#c24152',
               }}
             >
               Verification:{' '}
