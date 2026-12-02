@@ -22,6 +22,7 @@ import {
   getErrorMessage,
 } from '../services/api'
 import ExecutionGraph from '../components/graph/ExecutionGraph'
+import IdleCanvas from '../components/graph/IdleCanvas'
 
 const modalities = [
   {
@@ -169,98 +170,283 @@ export default function Inference() {
         : '.wav'
 
   return (
-    <div className="space-y-6">
-
-      <div>
-        <h2 className="text-2xl font-bold">
-          Intelligent Inference
-        </h2>
-
-        <p className="text-slate-400 mt-2">
-          Submit a request and let NeuroRoute select
-          the appropriate execution strategy.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-
-        <section className="panel space-y-6">
-
-          <h3 className="font-semibold">
-            Configure Request
-          </h3>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-
-            {modalities.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                disabled={loading}
-                onClick={() => changeModality(id)}
-                className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-sm ${
-                  modality === id
-                    ? 'border-indigo-500 bg-indigo-500/10 text-indigo-300'
-                    : 'border-slate-700 text-slate-400 hover:bg-slate-800'
-                }`}
-              >
-                <Icon size={21} />
-                {label}
-              </button>
-            ))}
-
+    <div className="nr-studio">
+      <div className="nr-studio-heading">
+        <div>
+          <div className="nr-eyebrow">
+            <span className="nr-status-dot" />
+            01 / INTELLIGENT EXECUTION
           </div>
 
-          {modality !== 'TEXT' && (
-            <div>
-              <label className="text-sm block mb-2">
-                Select {modality.toLowerCase()} file
-              </label>
+          <h1>Inference studio<span>.</span></h1>
 
-              <input
-                key={modality}
-                type="file"
-                disabled={loading}
-                accept={accept}
-                className="field text-sm"
-                onChange={event =>
-                  setFile(event.target.files?.[0] ?? null)
-                }
-              />
+          <p>Every request. A different computational path.</p>
+        </div>
 
-              {file && (
-                <p className="text-xs text-slate-400 mt-2">
-                  {file.name}
-                </p>
-              )}
-            </div>
-          )}
+        <div className="nr-adaptive-label">
+          <span />
+          ADAPTIVE MODE
+        </div>
+      </div>
 
+      <section className="nr-studio-surface">
+        <div className="nr-canvas-header">
           <div>
-            <label className="block text-sm mb-2">
-              Prompt
-            </label>
+            <h2>Execution canvas</h2>
+
+            <p>
+              {result
+                ? `Execution / ${result.execution_id.slice(0, 8)}`
+                : 'Request-specific computational architecture'}
+            </p>
+          </div>
+
+          <span className="nr-canvas-state">
+            {loading
+              ? 'PROCESSING'
+              : result
+                ? result.status
+                : 'READY'}
+          </span>
+        </div>
+
+        <div className="nr-canvas-body">
+          {result ? (
+            <ExecutionGraph
+              key={result.execution_id}
+              graph={result.graph ?? null}
+              nodeResults={result.node_results}
+            />
+          ) : (
+            <IdleCanvas
+              key={loading ? 'processing' : 'idle'}
+              loading={loading}
+            />
+          )}
+        </div>
+
+        <div className="nr-composer-wrap">
+          <div className="nr-composer">
+            <div className="nr-modality-switch">
+              {modalities.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => changeModality(id)}
+                  aria-pressed={modality === id}
+                  className={
+                    modality === id
+                      ? 'nr-modality-button is-active'
+                      : 'nr-modality-button'
+                  }
+                >
+                  <Icon size={17} />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {modality !== 'TEXT' && (
+              <div
+                className="nr-upload-zone"
+                onDragOver={event => event.preventDefault()}
+                onDrop={event => {
+                  event.preventDefault()
+
+                  if (loading) return
+
+                  const dropped = event.dataTransfer.files[0]
+
+                  if (!dropped) return
+
+                  const extension = dropped.name
+                    .slice(dropped.name.lastIndexOf('.'))
+                    .toLowerCase()
+
+                  if (!accept.split(',').includes(extension)) {
+                    setError('Unsupported file format.')
+                    return
+                  }
+
+                  setFile(dropped)
+                  setError('')
+                }}
+              >
+                <label
+                  htmlFor="nr-upload"
+                  className="nr-upload-label"
+                >
+                  {file
+                    ? file.name
+                    : `Drop your ${modality.toLowerCase()} file here`}
+
+                  <span>
+                    {file
+                      ? 'Click to replace'
+                      : `Browse files / ${accept}`}
+                  </span>
+                </label>
+
+                <input
+                  id="nr-upload"
+                  key={modality}
+                  type="file"
+                  accept={accept}
+                  disabled={loading}
+                  className="nr-file-input"
+                  onChange={event => {
+                    setFile(event.target.files?.[0] ?? null)
+                    setError('')
+                  }}
+                />
+
+                {file && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    className="nr-remove-file"
+                    onClick={() => {
+                      setFile(null)
+
+                      const input =
+                        document.getElementById('nr-upload')
+
+                      if (input instanceof HTMLInputElement) {
+                        input.value = ''
+                      }
+                    }}
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            )}
 
             <textarea
-              className="field resize-y min-h-40"
-              placeholder="Enter your inference request..."
+              className="nr-prompt"
+              aria-label="Inference prompt"
+              placeholder={
+                modality === 'TEXT'
+                  ? 'What would you like to explore?'
+                  : 'Ask a question about your uploaded file...'
+              }
               value={prompt}
               disabled={loading}
               maxLength={20000}
               onChange={event => setPrompt(event.target.value)}
             />
 
-            <p className="text-xs text-slate-500 text-right mt-1">
-              {prompt.length}/20000
-            </p>
+            <div className="nr-prompt-counter">
+              {prompt.length.toLocaleString()} / 20,000
+            </div>
+
+            <details className="nr-constraint-details">
+              <summary>
+                <span>Execution constraints</span>
+
+                <span className="nr-constraint-summary">
+                  ${maxCost} ? {maxLatency}s ? {maxTokens} tokens
+                </span>
+              </summary>
+
+              <div className="nr-constraint-grid">
+                <label>
+                  Maximum cost (USD)
+
+                  <input
+                    className="field"
+                    type="number"
+                    min={0}
+                    max={10}
+                    step={0.001}
+                    disabled={loading}
+                    value={maxCost}
+                    onChange={event =>
+                      setMaxCost(Number(event.target.value))
+                    }
+                  />
+                </label>
+
+                <label>
+                  Maximum latency (seconds)
+
+                  <input
+                    className="field"
+                    type="number"
+                    min={1}
+                    max={600}
+                    disabled={loading}
+                    value={maxLatency}
+                    onChange={event =>
+                      setMaxLatency(Number(event.target.value))
+                    }
+                  />
+                </label>
+
+                <label>
+                  Maximum output tokens
+
+                  <input
+                    className="field"
+                    type="number"
+                    min={1}
+                    max={8192}
+                    disabled={loading}
+                    value={maxTokens}
+                    onChange={event =>
+                      setMaxTokens(Number(event.target.value))
+                    }
+                  />
+                </label>
+
+                <label className="nr-escalation-setting">
+                  <input
+                    type="checkbox"
+                    checked={allowEscalation}
+                    disabled={loading}
+                    onChange={event =>
+                      setAllowEscalation(event.target.checked)
+                    }
+                  />
+
+                  Allow model escalation
+                </label>
+              </div>
+            </details>
+
+            <div className="nr-composer-footer">
+              <div className="nr-composer-note">
+                <span />
+                Automatic routing and verification
+              </div>
+
+              <button
+                type="button"
+                disabled={
+                  loading ||
+                  !prompt.trim() ||
+                  (modality !== 'TEXT' && !file)
+                }
+                onClick={handleInference}
+                className="nr-run-button"
+              >
+                {loading ? 'Processing request' : 'Run inference'}
+
+                <Send size={17} />
+              </button>
+            </div>
+
+            {error && (
+              <div role="alert" className="nr-error">
+                {error}
+              </div>
+            )}
           </div>
 
-          {modality === 'TEXT' && (
-            <div className="space-y-2">
-
-              <p className="text-xs text-slate-500">
-                Example requests
-              </p>
+          {modality === 'TEXT' && !result && (
+            <div className="nr-examples">
+              <span>TRY A REQUEST</span>
 
               {examples.map(example => (
                 <button
@@ -268,135 +454,38 @@ export default function Inference() {
                   type="button"
                   disabled={loading}
                   onClick={() => setPrompt(example)}
-                  className="block w-full text-left rounded-lg border border-slate-700 p-2 text-sm text-slate-400 hover:bg-slate-800"
                 >
                   {example}
                 </button>
               ))}
-
             </div>
           )}
+        </div>
+      </section>
 
-          <div className="border-t border-slate-800 pt-5">
-
-            <h3 className="text-sm font-semibold mb-4">
-              Execution Constraints
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-              <label className="text-sm">
-                Maximum Cost (USD)
-
-                <input
-                  type="number"
-                  className="field mt-2"
-                  min={0}
-                  max={10}
-                  step={0.001}
-                  value={maxCost}
-                  onChange={e => setMaxCost(Number(e.target.value))}
-                />
-              </label>
-
-              <label className="text-sm">
-                Maximum Latency (seconds)
-
-                <input
-                  type="number"
-                  className="field mt-2"
-                  min={1}
-                  max={600}
-                  value={maxLatency}
-                  onChange={e => setMaxLatency(Number(e.target.value))}
-                />
-              </label>
-
-              <label className="text-sm">
-                Maximum Output Tokens
-
-                <input
-                  type="number"
-                  className="field mt-2"
-                  min={1}
-                  max={8192}
-                  value={maxTokens}
-                  onChange={e => setMaxTokens(Number(e.target.value))}
-                />
-              </label>
-
-              <label className="flex items-center gap-3 text-sm">
-
-                <input
-                  type="checkbox"
-                  checked={allowEscalation}
-                  onChange={e => setAllowEscalation(e.target.checked)}
-                  className="accent-indigo-500"
-                />
-
-                Allow escalation
-
-              </label>
-
-            </div>
-
+      {(result || loading) && (
+        <section className="nr-result-surface">
+          <div className="nr-section-kicker">
+            <span>02 / INFERENCE OUTPUT</span>
+            <span>EXECUTION OBSERVABILITY</span>
           </div>
 
-          <button
-            type="button"
-            disabled={loading || !prompt.trim() || (modality !== 'TEXT' && !file)}
-            onClick={handleInference}
-            className="primary-button flex items-center justify-center gap-2 w-full"
-          >
-            <Send size={17} />
-            {loading ? 'Executing...' : 'Execute Inference'}
-          </button>
+          <div className="nr-result-heading">
+            <h2>Execution intelligence<span>.</span></h2>
 
-          {error && (
-            <div role="alert" className="rounded-lg border border-red-900 bg-red-950/30 p-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
+            <p>
+              Response, model decisions, verification and
+              measured resource consumption.
+            </p>
+          </div>
 
-          <p className="text-xs text-slate-500 text-center">
-            Routing, verification and resource limits are managed automatically.
-          </p>
-
+          <InferenceResult
+            key={result?.execution_id ?? 'loading'}
+            result={result}
+            loading={loading}
+          />
         </section>
-
-        <div className="space-y-6">
-
-          <section className="panel">
-
-            <h3 className="font-semibold">
-              Execution Graph
-            </h3>
-
-            <ExecutionGraph
-              key={result?.execution_id ?? 'empty'}
-              graph={result?.graph ?? null}
-              nodeResults={result?.node_results}
-            />
-
-          </section>
-
-          <section className="panel">
-
-            <h3 className="font-semibold">
-              Inference Result
-            </h3>
-
-            <InferenceResult
-              result={result}
-              loading={loading}
-            />
-
-          </section>
-
-        </div>
-
-      </div>
-
+      )}
     </div>
   )
 }

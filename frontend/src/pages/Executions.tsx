@@ -36,6 +36,12 @@ export default function Executions() {
 
   const [error, setError] = useState('')
 
+  const [search, setSearch] = useState('')
+
+  const [statusFilter, setStatusFilter] =
+    useState('ALL')
+
+
   const refresh = useCallback(async () => {
     try {
       const data = await getExecutions(100)
@@ -97,18 +103,38 @@ export default function Executions() {
     }
   }
 
+  const filteredExecutions = executions.filter(item => {
+    const query = search.trim().toLowerCase()
+
+    const searchable = [
+      item.execution_id,
+      item.selected_model ?? '',
+      item.route ?? '',
+      item.status,
+    ].join(' ').toLowerCase()
+
+    const matchesSearch = searchable.includes(query)
+
+    const matchesStatus =
+      statusFilter === 'ALL' ||
+      (statusFilter === 'SUCCESS' && item.success) ||
+      (statusFilter === 'FAILED' && !item.success)
+
+    return matchesSearch && matchesStatus
+  })
+
   return (
-    <div className="space-y-6">
+    <div className="nr-history space-y-8">
 
       <div className="flex flex-wrap items-center justify-between gap-4">
 
         <div>
 
-          <h2 className="text-2xl font-bold">
-            Execution History
+          <h2 className="nr-page-title">
+            Every decision, recorded.
           </h2>
 
-          <p className="text-slate-400 mt-2">
+          <p className="text-slate-600 mt-2">
             Inspect historical routing decisions,
             costs and execution graphs.
           </p>
@@ -119,7 +145,7 @@ export default function Executions() {
           type="button"
           disabled={loading}
           onClick={handleRefresh}
-          className="flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800"
+          className="nr-action-button"
         >
 
           <RefreshCw
@@ -134,16 +160,46 @@ export default function Executions() {
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-900 bg-red-950/30 p-4 text-sm text-red-300">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      <section className="panel overflow-x-auto">
+      <div className="nr-history-toolbar">
+        <div className="nr-search-wrap">
+          <input
+            type="search"
+            className="field"
+            aria-label="Search executions"
+            placeholder="Search ID, model or route..."
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+          />
+        </div>
+
+        <select
+          className="field nr-status-filter"
+          aria-label="Filter execution status"
+          value={statusFilter}
+          onChange={event =>
+            setStatusFilter(event.target.value)
+          }
+        >
+          <option value="ALL">All statuses</option>
+          <option value="SUCCESS">Successful</option>
+          <option value="FAILED">Unsuccessful</option>
+        </select>
+
+        <span className="nr-history-count">
+          {filteredExecutions.length} / {executions.length} records
+        </span>
+      </div>
+
+      <section className="panel nr-history-table overflow-x-auto">
 
         <table className="w-full text-sm text-left">
 
-          <thead className="text-slate-400 border-b border-slate-700">
+          <thead className="text-slate-600 border-b border-slate-200">
 
             <tr>
 
@@ -171,13 +227,13 @@ export default function Executions() {
 
           <tbody>
 
-            {executions.map(item => (
+            {filteredExecutions.map(item => (
               <tr
                 key={item.execution_id}
-                className={`border-b border-slate-800 ${
+                className={`border-b border-slate-200 ${
                   selected?.execution_id === item.execution_id
                     ? 'bg-indigo-500/10'
-                    : 'hover:bg-slate-800/30'
+                    : 'hover:bg-slate-100'
                 }`}
               >
 
@@ -204,8 +260,8 @@ export default function Executions() {
                 <td
                   className={`p-3 ${
                     item.success
-                      ? 'text-emerald-400'
-                      : 'text-red-400'
+                      ? 'text-emerald-700'
+                      : 'text-red-600'
                   }`}
                 >
                   {item.status}
@@ -233,7 +289,7 @@ export default function Executions() {
                     type="button"
                     disabled={detailLoading}
                     onClick={() => selectExecution(item.execution_id)}
-                    className="flex items-center gap-2 text-indigo-300 hover:text-indigo-100"
+                    className="nr-trace-button"
                   >
 
                     <Workflow size={16} />
@@ -247,7 +303,7 @@ export default function Executions() {
               </tr>
             ))}
 
-            {executions.length === 0 && (
+            {filteredExecutions.length === 0 && (
               <tr>
 
                 <td colSpan={8}>
@@ -259,7 +315,9 @@ export default function Executions() {
                     <p className="text-sm mt-4">
                       {loading
                         ? 'Loading execution history...'
-                        : 'No executions recorded'}
+                        : executions.length === 0
+                          ? 'No executions recorded'
+                          : 'No matching executions'}
                     </p>
 
                   </div>
@@ -276,7 +334,7 @@ export default function Executions() {
       </section>
 
       {detailLoading && (
-        <div className="panel text-sm text-slate-400">
+        <div className="panel text-sm text-slate-600">
           Loading execution trace...
         </div>
       )}
@@ -296,13 +354,13 @@ export default function Executions() {
 
           </div>
 
-          <div className="rounded-lg bg-[#0b1220] border border-slate-800 p-4">
+          <div className="rounded-lg bg-[#f8f8fc] border border-slate-200 p-4">
 
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-slate-600">
               Routing Explanation
             </p>
 
-            <p className="text-sm text-slate-200 mt-2">
+            <p className="text-sm text-slate-800 mt-2">
               {selected.routing_reason ?? '—'}
             </p>
 

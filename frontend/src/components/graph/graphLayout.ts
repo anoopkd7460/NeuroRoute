@@ -181,8 +181,8 @@ export function buildGraphLayout(
         targetStatus !== 'PENDING'
 
       const color = active
-        ? '#4ade80'
-        : '#475569'
+        ? '#16856a'
+        : '#a5a8bb'
 
       return {
         id: `${edge.source}-${edge.target}-${index}`,
@@ -218,7 +218,7 @@ export function buildGraphLayout(
         },
 
         labelBgStyle: {
-          fill: '#080d19',
+          fill: '#fafafe',
         },
 
         labelBgPadding: [5, 3],

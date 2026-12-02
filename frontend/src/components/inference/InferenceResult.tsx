@@ -1,3 +1,5 @@
+import ResourceMeters from './ResourceMeters'
+import { useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
@@ -23,12 +25,23 @@ export default function InferenceResult({
   result,
   loading,
 }: Props) {
+  const [copyStatus, setCopyStatus] = useState('')
+
+  async function copyAnswer(answer: string) {
+    try {
+      await navigator.clipboard.writeText(answer)
+      setCopyStatus('Copied')
+    } catch {
+      setCopyStatus('Unable to copy')
+    }
+  }
+
   if (loading) {
     return (
-      <div className="min-h-40 flex flex-col items-center justify-center text-slate-400">
+      <div className="min-h-40 flex flex-col items-center justify-center text-slate-600">
         <BrainCircuit
           size={36}
-          className="animate-pulse text-indigo-400"
+          className="animate-pulse text-indigo-600"
         />
 
         <p className="mt-4 text-sm">
@@ -50,7 +63,13 @@ export default function InferenceResult({
     )
   }
 
-  const metrics = result.metrics
+  const metrics = result.metrics as (
+    NonNullable<InferenceResponse['metrics']> & {
+      accounted_cost_usd?: number | null
+      max_cost_usd?: number | null
+      max_latency_seconds?: number | null
+    }
+  ) | null | undefined
 
   const metricCards = [
     {
@@ -83,20 +102,20 @@ export default function InferenceResult({
         {result.success ? (
           <CheckCircle2
             size={20}
-            className="text-emerald-400"
+            className="text-emerald-700"
           />
         ) : (
           <AlertCircle
             size={20}
-            className="text-red-400"
+            className="text-red-600"
           />
         )}
 
         <span
           className={
             result.success
-              ? 'text-emerald-400 font-semibold'
-              : 'text-red-400 font-semibold'
+              ? 'text-emerald-700 font-semibold'
+              : 'text-red-600 font-semibold'
           }
         >
           {result.status}
@@ -104,7 +123,7 @@ export default function InferenceResult({
 
       </div>
 
-      <div className="rounded-lg bg-[#0b1220] border border-slate-800 p-4 space-y-3 text-sm">
+      <div className="rounded-lg bg-[#f8f8fc] border border-slate-200 p-4 space-y-3 text-sm">
 
         <div>
           <p className="text-xs text-slate-500">
@@ -157,7 +176,7 @@ export default function InferenceResult({
             Routing Explanation
           </p>
 
-          <p className="text-slate-300 mt-1">
+          <p className="text-slate-700 mt-1">
             {result.routing_reason ?? '—'}
           </p>
         </div>
@@ -169,15 +188,15 @@ export default function InferenceResult({
         {metricCards.map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="rounded-lg border border-slate-800 p-3 bg-[#0b1220]"
+            className="rounded-lg border border-slate-200 p-3 bg-[#f8f8fc]"
           >
 
             <Icon
               size={17}
-              className="text-indigo-400"
+              className="text-indigo-600"
             />
 
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-600 mt-2">
               {label}
             </p>
 
@@ -191,22 +210,32 @@ export default function InferenceResult({
       </div>
 
       {metrics && (
-        <div className="flex flex-wrap gap-4 text-xs text-slate-400">
+        <div className="flex flex-wrap gap-4 text-xs text-slate-600">
           <span>Attempts: {metrics.total_attempts}</span>
           <span>Retries: {metrics.retry_count}</span>
           <span>Escalations: {metrics.escalation_count}</span>
         </div>
       )}
 
+      {metrics && (
+        <ResourceMeters
+          costUsed={metrics.accounted_cost_usd}
+          costLimit={metrics.max_cost_usd}
+          latencyMs={metrics.latency_ms}
+          latencyLimit={metrics.max_latency_seconds}
+          costUncertain={metrics.cost_uncertain}
+        />
+      )}
+
       {metrics?.cost_uncertain && (
-        <p className="text-xs text-amber-400">
+        <p className="text-xs text-amber-700">
           Some provider usage is unknown.
           Estimated cost is incomplete.
         </p>
       )}
 
       {result.verification && (
-        <div className="rounded-lg border border-slate-800 p-4">
+        <div className="rounded-lg border border-slate-200 p-4">
 
           <h4 className="font-semibold text-sm">
             Answer Verification
@@ -215,8 +244,8 @@ export default function InferenceResult({
           <p
             className={`text-sm mt-2 ${
               result.verification.passed
-                ? 'text-emerald-400'
-                : 'text-red-400'
+                ? 'text-emerald-700'
+                : 'text-red-600'
             }`}
           >
             {result.verification.passed
@@ -226,7 +255,7 @@ export default function InferenceResult({
             Score: {result.verification.confidence_score.toFixed(2)}
           </p>
 
-          <div className="h-2 bg-slate-800 rounded-full mt-3 overflow-hidden">
+          <div className="h-2 bg-slate-200 rounded-full mt-3 overflow-hidden">
 
             <div
               className={
@@ -243,7 +272,7 @@ export default function InferenceResult({
 
           </div>
 
-          <ul className="mt-3 space-y-1 text-xs text-slate-400">
+          <ul className="mt-3 space-y-1 text-xs text-slate-600">
 
             {result.verification.reasons?.map((reason, index) => (
               <li key={index}>
@@ -262,24 +291,52 @@ export default function InferenceResult({
       )}
 
       {result.answer && (
-        <div className="rounded-lg bg-[#0b1220] border border-slate-800 p-4">
+        <section className="nr-generated-answer">
 
-          <h4 className="font-semibold mb-3">
-            Generated Answer
-          </h4>
+          <div className="nr-answer-header">
+            <h4>Generated Answer</h4>
 
-          <div className="markdown-answer break-words text-sm leading-7 text-slate-200">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              skipHtml
-              disallowedElements={['img', 'a']}
-              unwrapDisallowed
+            <button
+              type="button"
+              className="nr-action-button"
+              onClick={() => copyAnswer(result.answer!)}
             >
-              {result.answer}
-            </ReactMarkdown>
+              {copyStatus === 'Copied'
+                ? 'Copied'
+                : 'Copy answer'}
+            </button>
+
+            {copyStatus === 'Unable to copy' && (
+              <span role="status" className="text-xs">
+                Unable to copy
+              </span>
+            )}
           </div>
 
-        </div>
+          <div
+            className="nr-response-viewport"
+            tabIndex={0}
+            role="region"
+            aria-label="Scrollable generated response"
+          >
+            <div className="markdown-answer text-sm leading-7">
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                skipHtml
+                disallowedElements={['img', 'a']}
+                unwrapDisallowed
+              >
+                {result.answer}
+              </ReactMarkdown>
+            </div>
+          </div>
+
+          <div className="nr-response-footer">
+            <span>Complete generated response</span>
+            <span>Scroll to explore</span>
+          </div>
+
+        </section>
       )}
 
       {result.sources.length > 0 && (
@@ -292,10 +349,10 @@ export default function InferenceResult({
           {result.sources.map(source => (
             <details
               key={source.chunk_id}
-              className="rounded-lg border border-slate-800 p-3 bg-[#0b1220]"
+              className="rounded-lg border border-slate-200 p-3 bg-[#f8f8fc]"
             >
 
-              <summary className="cursor-pointer text-sm text-indigo-300 break-all">
+              <summary className="cursor-pointer text-sm text-indigo-700 break-all">
                 [{source.source_id}] {source.filename}
                 {' · '}Page {source.page_number}
               </summary>
@@ -306,7 +363,7 @@ export default function InferenceResult({
                 {source.cited ? 'Cited' : 'Not cited'}
               </p>
 
-              <p className="text-sm text-slate-300 mt-3 whitespace-pre-wrap">
+              <p className="text-sm text-slate-700 mt-3 whitespace-pre-wrap">
                 {source.text}
               </p>
 
@@ -317,16 +374,16 @@ export default function InferenceResult({
       )}
 
       {result.errors.length > 0 && (
-        <div className="rounded-lg border border-amber-900 bg-amber-950/20 p-4">
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
 
-          <h4 className="font-semibold text-sm text-amber-300">
+          <h4 className="font-semibold text-sm text-amber-800">
             Execution Diagnostics
           </h4>
 
           {result.errors.map((error, index) => (
             <p
               key={index}
-              className="text-xs text-amber-300 mt-2 break-words"
+              className="text-xs text-amber-800 mt-2 break-words"
             >
               {error}
             </p>

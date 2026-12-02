@@ -1,0 +1,55 @@
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+:root {
+  --nr-porcelain: #f5f6fa;
+  --nr-white: #ffffff;
+  --nr-lavender: #e8e5f8;
+  --nr-iris: #6556ea;
+  --nr-iris-dark: #5142d1;
+  --nr-violet: #a99df5;
+  --nr-ink: #171a2c;
+  --nr-cyan: #69b6cb;
+
+  --nr-text: #171a2c;
+  --nr-text-secondary: #65697c;
+  --nr-text-muted: #85899a;
+
+  --nr-border: #e0e2ec;
+  --nr-border-strong: #ced1df;
+
+  --nr-success: #16856a;
+  --nr-warning: #b7791f;
+  --nr-danger: #c24152;
+
+  --nr-font-display: 'Space Grotesk', sans-serif;
+  --nr-font-body: 'Manrope', sans-serif;
+  --nr-font-mono: 'JetBrains Mono', monospace;
+
+  --nr-radius-sm: 10px;
+  --nr-radius-md: 16px;
+  --nr-radius-lg: 24px;
+  --nr-radius-xl: 36px;
+
+  --nr-shadow-soft:
+    0 2px 6px rgba(23, 26, 44, 0.03),
+    0 12px 40px rgba(23, 26, 44, 0.05);
+
+  --nr-shadow-floating:
+    0 8px 30px rgba(23, 26, 44, 0.08),
+    0 24px 80px rgba(101, 86, 234, 0.07);
+
+  --nr-transition:
+    240ms cubic-bezier(0.22, 1, 0.36, 1);
+}

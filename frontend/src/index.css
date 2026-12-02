@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, system-ui, -apple-system, sans-serif;
-  color: #e2e8f0;
-  background: #080d19;
+  font-family: 'Manrope', system-ui, sans-serif;
+  color: #171a2c;
+  background: #f5f6fa;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 * {
@@ -50,33 +50,33 @@ a {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #d8dbe7;
   border-radius: 8px;
 }
 
 .panel {
-  background: #111a2b;
-  border: 1px solid #243047;
+  background: #ffffff;
+  border: 1px solid #e0e2ec;
   border-radius: 14px;
   padding: 24px;
 }
 
 .field {
   width: 100%;
-  border: 1px solid #334155;
+  border: 1px solid #d8dbe7;
   border-radius: 9px;
-  background: #0b1220;
-  color: #e2e8f0;
+  background: #ffffff;
+  color: #171a2c;
   padding: 12px;
   outline: none;
 }
 
 .field:focus {
-  border-color: #818cf8;
+  border-color: #6556ea;
 }
 
 .primary-button {
-  background: #6366f1;
+  background: #6556ea;
   color: white;
   border: none;
   border-radius: 9px;
@@ -85,34 +85,34 @@ a {
 }
 
 .primary-button:hover:not(:disabled) {
-  background: #4f46e5;
+  background: #5142d1;
 }
 
 .muted {
-  color: #94a3b8;
+  color: #65697c;
 }
 
 .react-flow {
-  --xy-background-color-default: #080d19;
-  --xy-controls-button-background-color-default: #111a2b;
-  --xy-controls-button-background-color-hover-default: #1e293b;
-  --xy-controls-button-color-default: #e2e8f0;
-  --xy-controls-button-border-color-default: #334155;
-  --xy-minimap-background-color-default: #111a2b;
+  --xy-background-color-default: #f5f6fa;
+  --xy-controls-button-background-color-default: #ffffff;
+  --xy-controls-button-background-color-hover-default: #eeedf7;
+  --xy-controls-button-color-default: #171a2c;
+  --xy-controls-button-border-color-default: #d8dbe7;
+  --xy-minimap-background-color-default: #ffffff;
 }
 
 .react-flow__controls-button {
-  background: #111a2b;
-  color: #e2e8f0;
-  border-color: #334155;
+  background: #ffffff;
+  color: #171a2c;
+  border-color: #d8dbe7;
 }
 
 .react-flow__controls-button:hover {
-  background: #1e293b;
+  background: #eeedf7;
 }
 
 .react-flow__minimap {
-  background: #111a2b;
+  background: #ffffff;
 }
 
 .markdown-answer h1,
@@ -120,7 +120,7 @@ a {
 .markdown-answer h3,
 .markdown-answer h4 {
   font-weight: 700;
-  color: #f1f5f9;
+  color: #171a2c;
   margin-top: 1.25rem;
   margin-bottom: 0.75rem;
 }
@@ -143,7 +143,7 @@ a {
 
 .markdown-answer strong {
   font-weight: 700;
-  color: #f1f5f9;
+  color: #171a2c;
 }
 
 .markdown-answer ul {
@@ -163,16 +163,16 @@ a {
 }
 
 .markdown-answer code {
-  background: #1e293b;
-  color: #c7d2fe;
+  background: #eeedf7;
+  color: #5142d1;
   padding: 2px 5px;
   border-radius: 4px;
   font-size: 0.85em;
 }
 
 .markdown-answer pre {
-  background: #080d19;
-  border: 1px solid #334155;
+  background: #f5f6fa;
+  border: 1px solid #d8dbe7;
   padding: 16px;
   border-radius: 8px;
   overflow-x: auto;
@@ -194,29 +194,29 @@ a {
 
 .markdown-answer th,
 .markdown-answer td {
-  border: 1px solid #334155;
+  border: 1px solid #d8dbe7;
   padding: 8px 12px;
   text-align: left;
 }
 
 .markdown-answer th {
-  background: #1e293b;
+  background: #eeedf7;
   font-weight: 600;
 }
 
 .markdown-answer blockquote {
-  border-left: 3px solid #818cf8;
+  border-left: 3px solid #6556ea;
   padding-left: 12px;
-  color: #94a3b8;
+  color: #65697c;
   margin: 1rem 0;
 }
 
 .markdown-answer a {
-  color: #818cf8;
+  color: #6556ea;
   text-decoration: underline;
 }
 
 .markdown-answer hr {
-  border-color: #334155;
+  border-color: #d8dbe7;
   margin: 1rem 0;
 }

@@ -24,6 +24,7 @@ import {
 } from 'recharts'
 
 import MetricCard from '../components/metrics/MetricCard'
+import BenchmarkComparison from '../components/metrics/BenchmarkComparison'
 
 import {
   getMetricsSummary,
@@ -37,11 +38,11 @@ import type {
 } from '../types'
 
 const COLORS = [
-  '#818cf8',
-  '#34d399',
-  '#f59e0b',
-  '#38bdf8',
-  '#a78bfa',
+  '#6556ea',
+  '#16856a',
+  '#d99b50',
+  '#69b6cb',
+  '#a99df5',
 ]
 
 export default function Overview() {
@@ -172,16 +173,16 @@ export default function Overview() {
   }))
 
   return (
-    <div className="space-y-6">
+    <div className="nr-analytics space-y-8">
 
       <div className="flex flex-wrap items-center justify-between gap-4">
 
         <div>
-          <h2 className="text-2xl font-bold">
-            Inference Intelligence
+          <h2 className="nr-page-title">
+            Intelligence, measured.
           </h2>
 
-          <p className="text-slate-400 mt-2">
+          <p className="text-slate-600 mt-2">
             Monitor actual routing decisions,
             execution performance and resource efficiency.
           </p>
@@ -191,7 +192,7 @@ export default function Overview() {
           type="button"
           onClick={handleRefresh}
           disabled={loading}
-          className="flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800"
+          className="nr-action-button"
         >
           <RefreshCw
             size={16}
@@ -204,18 +205,18 @@ export default function Overview() {
       </div>
 
       {error && (
-        <div role="alert" className="rounded-lg border border-red-900 bg-red-950/30 p-4 text-sm text-red-300">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {error}
         </div>
       )}
 
       {loading && !summary && (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-slate-600">
           Loading execution metrics...
         </p>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="nr-editorial-metrics">
 
         {metrics.map(metric => (
           <MetricCard
@@ -231,7 +232,7 @@ export default function Overview() {
         <section className="panel min-w-0">
 
           <h3 className="font-semibold mb-5">
-            Execution Latency
+            Execution rhythm
           </h3>
 
           {chartData.length > 0 ? (
@@ -243,25 +244,25 @@ export default function Overview() {
 
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="#243047"
+                    stroke="#e0e2ec"
                   />
 
                   <XAxis
                     dataKey="name"
-                    stroke="#94a3b8"
+                    stroke="#77798a"
                     fontSize={11}
                   />
 
                   <YAxis
-                    stroke="#94a3b8"
+                    stroke="#77798a"
                     fontSize={11}
                     unit=" ms"
                   />
 
                   <Tooltip
                     contentStyle={{
-                      background: '#111a2b',
-                      border: '1px solid #334155',
+                      background: '#ffffff',
+                      border: '1px solid #e0e2ec',
                       borderRadius: 8,
                     }}
                   />
@@ -269,7 +270,7 @@ export default function Overview() {
                   <Bar
                     dataKey="latency"
                     name="Latency (ms)"
-                    fill="#818cf8"
+                    fill="#6556ea"
                     radius={[5, 5, 0, 0]}
                   />
 
@@ -289,7 +290,7 @@ export default function Overview() {
         <section className="panel min-w-0">
 
           <h3 className="font-semibold mb-5">
-            Model Distribution
+            Model allocation
           </h3>
 
           {modelData.length > 0 ? (
@@ -322,8 +323,8 @@ export default function Overview() {
 
                     <Tooltip
                       contentStyle={{
-                        background: '#111a2b',
-                        border: '1px solid #334155',
+                        background: '#ffffff',
+                        border: '1px solid #e0e2ec',
                       }}
                     />
 
@@ -351,7 +352,7 @@ export default function Overview() {
                         }}
                       />
 
-                      <span className="break-all text-slate-300">
+                      <span className="break-all text-slate-700">
                         {item.name}
                       </span>
 
@@ -375,15 +376,17 @@ export default function Overview() {
 
       </div>
 
+      <BenchmarkComparison />
+
       <section className="panel overflow-x-auto">
 
         <h3 className="font-semibold mb-5">
-          Recent Executions
+          Recent activity
         </h3>
 
         <table className="w-full text-sm text-left">
 
-          <thead className="text-slate-400 border-b border-slate-700">
+          <thead className="text-slate-600 border-b border-slate-200">
 
             <tr>
 
@@ -402,7 +405,7 @@ export default function Overview() {
             {executions.slice(0, 5).map(item => (
               <tr
                 key={item.execution_id}
-                className="border-b border-slate-800"
+                className="border-b border-slate-200"
               >
 
                 <td className="p-3 font-mono text-xs">
@@ -420,8 +423,8 @@ export default function Overview() {
                 <td
                   className={`p-3 ${
                     item.success
-                      ? 'text-emerald-400'
-                      : 'text-red-400'
+                      ? 'text-emerald-700'
+                      : 'text-red-600'
                   }`}
                 >
                   {item.status}

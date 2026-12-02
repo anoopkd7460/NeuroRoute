@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getModels, getErrorMessage } from '../services/api'
 import type { ModelInformation } from '../types/api'
+import OptimizationOrbit from '../components/metrics/OptimizationOrbit'
 
 import {
   Activity,
@@ -8,29 +9,6 @@ import {
   Database,
   RefreshCw,
 } from 'lucide-react'
-
-const weights = [
-  {
-    label: 'Answer Quality',
-    value: 45,
-    color: 'bg-indigo-500',
-  },
-  {
-    label: 'Reliability',
-    value: 20,
-    color: 'bg-emerald-500',
-  },
-  {
-    label: 'Cost Efficiency',
-    value: 20,
-    color: 'bg-amber-500',
-  },
-  {
-    label: 'Latency Efficiency',
-    value: 15,
-    color: 'bg-violet-500',
-  },
-]
 
 const rules = [
   'Minimum five observations per task and model group.',
@@ -64,20 +42,20 @@ export default function Optimization() {
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="nr-model-intelligence space-y-8">
 
       <div>
-        <h2 className="text-2xl font-bold">
-          Self-Optimization Policy
+        <h2 className="nr-page-title">
+          Built to adapt.
         </h2>
 
-        <p className="text-slate-400 mt-2">
+        <p className="text-slate-600 mt-2">
           Feedback-driven model selection using historical
           execution performance.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="nr-policy-strip">
 
         {[
           {
@@ -98,9 +76,9 @@ export default function Optimization() {
         ].map(({ label, value, icon: Icon }) => (
           <div key={label} className="panel">
 
-            <Icon className="text-indigo-400" size={24} />
+            <Icon className="text-indigo-600" size={24} />
 
-            <p className="text-sm text-slate-400 mt-4">
+            <p className="text-sm text-slate-600 mt-4">
               {label}
             </p>
 
@@ -113,41 +91,17 @@ export default function Optimization() {
 
       </div>
 
-      <section className="panel space-y-6">
-
-        <h3 className="font-semibold">
-          Optimization Score
-        </h3>
-
-        <div className="rounded-lg bg-[#0b1220] border border-slate-800 p-5 text-center font-mono text-indigo-300">
-          S = 0.45Q + 0.20R + 0.20C + 0.15L
+      <section className="panel nr-optimization-surface">
+        <div className="nr-section-kicker">
+          <span>ADAPTIVE POLICY / 01</span>
+          <span>DEFAULT CONFIGURATION</span>
         </div>
 
-        {weights.map(weight => (
-          <div key={weight.label}>
+        <h3 className="nr-panel-heading">
+          The balance of intelligence.
+        </h3>
 
-            <div className="flex justify-between text-sm mb-2">
-
-              <span>{weight.label}</span>
-
-              <span className="text-slate-400">
-                {weight.value}%
-              </span>
-
-            </div>
-
-            <div className="h-2.5 bg-slate-800 rounded-full overflow-hidden">
-
-              <div
-                className={`${weight.color} h-full rounded-full`}
-                style={{ width: `${weight.value}%` }}
-              />
-
-            </div>
-
-          </div>
-        ))}
-
+        <OptimizationOrbit />
       </section>
 
       <section className="panel">
@@ -161,11 +115,11 @@ export default function Optimization() {
           {rules.map(rule => (
             <div
               key={rule}
-              className="flex items-start gap-3 text-sm text-slate-300"
+              className="flex items-start gap-3 text-sm text-slate-700"
             >
               <ShieldCheck
                 size={18}
-                className="text-emerald-400 shrink-0"
+                className="text-emerald-700 shrink-0"
               />
 
               {rule}
@@ -184,7 +138,7 @@ export default function Optimization() {
         </h3>
 
         {error && (
-          <p className="text-sm text-red-400">
+          <p className="text-sm text-red-600">
             {error}
           </p>
         )}
@@ -200,7 +154,7 @@ export default function Optimization() {
           {models.map(model => (
             <div
               key={model.model_id}
-              className="rounded-lg border border-slate-800 bg-[#0b1220] p-4"
+              className="nr-model-profile"
             >
 
               <div className="flex items-center justify-between gap-3">
@@ -209,17 +163,17 @@ export default function Optimization() {
                   {model.display_name}
                 </p>
 
-                <span className={model.enabled ? 'text-xs text-emerald-400' : 'text-xs text-slate-500'}>
+                <span className={model.enabled ? 'text-xs text-emerald-700' : 'text-xs text-slate-500'}>
                   {model.enabled ? 'Enabled' : 'Disabled'}
                 </span>
 
               </div>
 
-              <p className="text-xs text-slate-400 mt-2 break-all">
+              <p className="text-xs text-slate-600 mt-2 break-all">
                 {model.model_id}
               </p>
 
-              <p className="text-xs text-indigo-300 mt-3">
+              <p className="text-xs text-indigo-700 mt-3">
                 {model.model_tier} · {model.provider}
               </p>
 
@@ -228,7 +182,7 @@ export default function Optimization() {
                 {model.capabilities.map(capability => (
                   <span
                     key={capability}
-                    className="text-xs px-2 py-1 rounded bg-slate-800 text-slate-300"
+                    className="text-xs px-2 py-1 rounded bg-slate-200 text-slate-700"
                   >
                     {capability}
                   </span>
@@ -245,14 +199,14 @@ export default function Optimization() {
 
       <section className="panel flex items-center gap-4">
 
-        <RefreshCw size={25} className="text-indigo-400" />
+        <RefreshCw size={25} className="text-indigo-600" />
 
         <div>
           <h3 className="font-semibold">
             Continuous Feedback
           </h3>
 
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-slate-600 mt-1">
             Completed inference stages contribute observations
             for future routing decisions.
           </p>
