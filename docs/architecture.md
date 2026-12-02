@@ -691,8 +691,404 @@ Compatibility fixes and bug fixes are permitted.
 Unsupported functionality shall be documented
 rather than represented as implemented.
 
-Core project completion target:
-December 3, 2026.
 
-Final submission target:
-December 5, 2026.
+## 21. Final Implementation Architecture
+
+The preceding sections define the original approved
+architecture baseline.
+
+This section documents the implemented architecture and
+implementation-specific deviations for the final prototype.
+
+Where implementation details differ from the original
+baseline, this section describes the current system.
+
+### 21.1 Implemented System Architecture
+
+```mermaid
+flowchart TD
+    U[User Browser] --> F[React and TypeScript Frontend]
+    F --> N[Nginx Reverse Proxy]
+    N --> A[FastAPI Backend]
+
+    A --> RI[Request Intelligence]
+    RI --> RP[Routing Policy]
+
+    MR[Configured Model Registry] --> RP
+    PH[Historical Performance Store] --> RP
+
+    RP --> GP[Dynamic Graph Planner]
+    GP --> GV[NetworkX Graph Validation]
+    GV --> GE[LangGraph Execution Engine]
+
+    GE --> BM[Budget and Deadline Management]
+    GE --> EX[Execution Nodes]
+
+    EX --> T[Text Inference]
+    EX --> R[Hybrid Retrieval]
+    EX --> I[Vision Inference]
+    EX --> AU[Audio Transcription]
+
+    R --> C[ChromaDB]
+    R --> K[BM25]
+    R --> RF[RRF Evidence Fusion]
+    RF --> T
+
+    AU --> T
+
+    T --> V[Answer Verification]
+    I --> V
+
+    V --> D{Verification passed?}
+
+    D -->|Yes| FR[Final Response]
+    D -->|No| E{Escalation eligible?}
+
+    E -->|Yes| SM[Stronger Model]
+    SM --> FV[Final Verification]
+
+    FV --> FD{Accepted?}
+    FD -->|Yes| FR
+    FD -->|No| CF[Controlled Failure]
+
+    E -->|No| CF
+
+    FR --> TS[Execution Trace Store]
+    CF --> TS
+
+    GE --> PH
+
+    TS --> DB[SQLite]
+    PH --> DB
+
+    FR --> A
+    CF --> A
+```
+
+This diagram describes the logical architecture.
+
+Actual execution graphs contain only the operations
+required by the corresponding request.
+
+### 21.2 Implemented API Endpoints
+
+| Method | Endpoint |
+|---|---|
+| GET | /api/health |
+| GET | /api/models |
+| POST | /api/inference |
+| POST | /api/inference/multimodal |
+| POST | /api/documents |
+| GET | /api/documents |
+| GET | /api/executions |
+| GET | /api/executions/{execution_id} |
+| GET | /api/metrics/summary |
+
+The implemented API replaces the provisional endpoint
+names defined in Section 3.
+
+A dedicated manual feedback endpoint is not implemented.
+
+### 21.3 Presentation Architecture
+
+The frontend provides:
+
+- Premium application landing page.
+- Multimodal inference studio.
+- Configurable execution constraints.
+- Interactive execution graph.
+- Node-level inspection.
+- Scrollable generated answer panel.
+- Resource utilization visualization.
+- Execution history.
+- Performance analytics.
+- Benchmark comparison.
+- Model intelligence visualization.
+
+Graph visualization uses actual recorded execution
+results after workflow completion.
+
+Continuous server-streamed node updates are not
+implemented.
+
+Dedicated manual user-rating controls are not implemented.
+
+### 21.4 Implemented Model Availability
+
+The model registry records configured model identifiers,
+supported capabilities, estimated pricing, enabled
+status, and context limitations.
+
+Configured enabled status does not guarantee that a
+provider or model is currently operational.
+
+Provider failures are handled through the applicable
+validation, bounded retry, and recovery mechanisms.
+
+### 21.5 Implemented Execution Node Types
+
+The execution architecture supports:
+
+- START
+- MODEL_INFERENCE
+- VECTOR_RETRIEVAL
+- KEYWORD_RETRIEVAL
+- RETRIEVAL_FUSION
+- MEDIA_VALIDATION
+- AUDIO_TRANSCRIPTION
+- VISION_INFERENCE
+- VERIFICATION
+- ESCALATION
+- TERMINATION
+
+Individual graphs contain only applicable node types.
+
+Conditional transitions depend on execution outcomes,
+verification results, and applicable resource constraints.
+
+### 21.6 Implemented Persistence Architecture
+
+The original relational schema in Section 16 represents
+the planning baseline.
+
+The implemented prototype consolidates structured
+execution information into persistent trace records
+and model performance observations.
+
+```mermaid
+flowchart TD
+    A[Completed Workflow] --> T[Sanitized Execution Trace]
+    A --> P[Model Performance Observations]
+
+    T --> S[SQLite Database]
+    P --> S
+
+    D[Document Ingestion] --> M[Persistent Document Manifests]
+    D --> C[Persistent ChromaDB Index]
+
+    M --> V[Application Data Volume]
+    C --> V
+    S --> V
+```
+
+#### Execution Traces
+
+The execution_traces storage preserves information
+including:
+
+- Execution identifier.
+- Execution timestamp.
+- Execution status.
+- Selected route and model.
+- Estimated inference cost.
+- Execution latency.
+- Available token usage.
+- Retry and escalation counts.
+- Sanitized execution graph and trace metadata.
+
+Node results and graph information are consolidated
+within the stored trace representation.
+
+Complete historical user prompts, generated answers,
+raw media, and document evidence are not retained in
+execution trace records.
+
+#### Model Performance Observations
+
+The model_performance storage preserves comparable
+execution observations associated with:
+
+- Execution identifier.
+- Node identifier.
+- Model identifier.
+- Task category.
+- Complexity.
+- Risk level.
+- Verification-based quality.
+- Execution reliability.
+- Estimated cost.
+- Latency.
+- Verification type.
+- Cost uncertainty.
+
+These observations support history-informed model
+selection.
+
+#### Document Persistence
+
+Uploaded documents are registered using persistent
+document metadata and manifests.
+
+ChromaDB maintains persistent vector indexes.
+
+BM25 retrieval operates over the applicable indexed
+document content.
+
+#### Schema Management
+
+SQLAlchemy provides relational persistence abstraction.
+
+A complete Alembic-managed schema migration workflow
+has not been established.
+
+The current storage structure is intentionally simpler
+than the original proposed eight-table relational schema.
+
+### 21.7 Implemented Self-Optimization
+
+The optimization policy groups historical observations
+by task category, complexity, risk, and model.
+
+The default utility score is:
+
+```text
+Utility =
+    0.45 * quality
+  + 0.20 * reliability
+  + 0.20 * normalized_cost_efficiency
+  + 0.15 * normalized_latency_efficiency
+```
+
+History-informed comparison requires at least five
+comparable observations for each eligible candidate
+under the default configuration.
+
+Mandatory capability, risk, context, cost, and applicable
+execution constraints remain enforced.
+
+The current feedback mechanism uses automatically
+recorded execution observations and verification
+outcomes rather than manual user ratings.
+
+The separate adaptive experiment demonstrates that
+historical observations activate the optimization policy.
+
+The recorded held-out experiment selected the same
+model as the default routing policy.
+
+An observed live model switch has not yet been
+established by that experiment.
+
+### 21.8 Implemented Deployment Architecture
+
+```mermaid
+flowchart TD
+    U[Local Browser] --> F[Frontend Container]
+    F --> N[Nginx]
+    N --> A[Backend Container]
+    A --> S[FastAPI and LangGraph]
+    S --> G[External Groq API]
+
+    S --> D[neuroroute_data Volume]
+    S --> C[neuroroute_cache Volume]
+
+    D --> DB[SQLite]
+    D --> VS[ChromaDB]
+    D --> DOC[Document Storage]
+```
+
+The Docker Compose deployment uses:
+
+| Component | Configuration |
+|---|---|
+| Backend container | Python and FastAPI |
+| Frontend container | React production build and Nginx |
+| Frontend host binding | 127.0.0.1:8080 |
+| Backend host binding | 127.0.0.1:8001 |
+| Backend container port | 8000 |
+| Frontend container port | 80 |
+| Application data volume | neuroroute_data |
+| Runtime cache volume | neuroroute_cache |
+
+The application data volume consolidates relational
+storage, document storage, and persistent vector indexes.
+
+The backend currently uses a single application worker.
+
+The frontend communicates with the backend through the
+Nginx API reverse proxy.
+
+Public cloud deployment and distributed worker
+infrastructure have not been established.
+
+### 21.9 Evaluation Architecture Alignment
+
+The primary benchmark completed:
+
+- 40 matched requests.
+- Three inference strategies.
+- 120 recorded inference workflows.
+- Six task categories.
+
+The evaluated categories are:
+
+- Factual.
+- Explanation.
+- Reasoning.
+- Coding.
+- Summarization.
+- Document QA.
+
+Multimodal functionality and resource protection are
+validated separately from the primary comparison.
+
+The primary benchmark disables historical adaptive
+routing.
+
+A separate adaptive experiment evaluates history-informed
+policy activation using isolated calibration observations.
+
+The benchmark does not independently establish routing
+accuracy, production throughput, or general-purpose
+multimodal accuracy.
+
+### 21.10 Implementation Validation
+
+Recorded implementation evidence includes:
+
+- 412 passing backend regression tests.
+- Successful frontend production compilation.
+- Zero Oxlint warnings and errors.
+- Successful text and document inference.
+- Successful image and audio inference workflows.
+- Successful conditional model escalation.
+- Docker startup and persistence validation.
+- Completed comparative benchmark.
+- History-informed routing policy activation.
+
+The budget protection screenshot demonstrates rejection
+of an unaffordable zero-budget request.
+
+API-level acceptance validation and additional release
+checks are tracked separately.
+
+### 21.11 Architectural Limitations
+
+The implemented architecture does not establish:
+
+- Production-scale concurrent throughput.
+- Distributed workflow execution.
+- Multi-tenant authentication and isolation.
+- Calibrated answer correctness probabilities.
+- Guaranteed factual accuracy.
+- Continuous server-streamed graph updates.
+- Complete manual feedback infrastructure.
+- Universal cost or latency superiority.
+- Independent proof of continuous policy improvement.
+
+These limitations do not change the original locked
+development roadmap.
+
+### 21.12 Supporting Documentation
+
+- [System Requirements](requirements.md)
+- [Project Scope](scope.md)
+- [Technical Implementation](technical_implementation.md)
+- [Benchmark Analysis](benchmark_analysis.md)
+- [Scalability Roadmap](scalability.md)
+
+The original architecture baseline remains preserved.
+
+This implementation alignment section documents the
+delivered prototype without introducing additional
+product scope.

@@ -362,3 +362,146 @@ remain separate.
 - Maintain phase-specific Git commits.
 - Avoid unapproved scope expansion.
 - Do not fabricate performance measurements.
+
+
+## 10. Final Implementation Alignment
+
+The preceding sections represent the original approved
+system requirements.
+
+This section records implementation-specific decisions,
+deviations, and validation status for the final prototype.
+
+### 10.1 Implemented API Interface
+
+The final application exposes the following endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/health | Application health |
+| GET | /api/models | Configured model registry |
+| POST | /api/inference | Text and document inference |
+| POST | /api/inference/multimodal | Image and audio inference |
+| POST | /api/documents | Document ingestion |
+| GET | /api/documents | Document inventory |
+| GET | /api/executions | Execution history |
+| GET | /api/executions/{execution_id} | Execution trace |
+| GET | /api/metrics/summary | Aggregate performance metrics |
+
+The implemented endpoint names supersede the provisional
+endpoint names specified in FR-15.
+
+A standalone manual feedback endpoint is not implemented.
+
+### 10.2 Feedback and Self-Optimization
+
+Historical optimization uses automatically collected
+execution observations, verification scores, reliability,
+estimated cost, and latency.
+
+The implemented policy adjusts model selection preferences
+rather than retraining model weights.
+
+Dedicated manual user-rating controls and a standalone
+feedback API are not implemented in the current prototype.
+
+### 10.3 Persistent Storage
+
+SQLite and SQLAlchemy provide persistent execution
+metadata and model performance storage.
+
+ChromaDB provides persistent vector retrieval.
+
+A complete Alembic-managed schema migration workflow
+has not been established for the current prototype.
+
+### 10.4 Model Availability
+
+The model registry records configured model identifiers,
+capabilities, enabled status, context limitations, and
+estimated pricing.
+
+Configured availability does not guarantee real-time
+external provider availability.
+
+### 10.5 Execution Observability
+
+The frontend displays actual recorded execution graphs
+and node results after workflow completion.
+
+Continuous server-streamed node execution updates are
+not implemented.
+
+Historical execution traces preserve sanitized metadata
+rather than complete user prompts, raw media content,
+or generated answers.
+
+### 10.6 Evaluation Status
+
+The primary benchmark completed 40 matched requests
+across three inference strategies, resulting in 120
+recorded inference workflows.
+
+Measured results include:
+
+- Workflow success rate.
+- Mean execution latency.
+- P95 execution latency.
+- Estimated inference cost.
+- Available token usage.
+- External LLM-based quality scores.
+- Quality evaluation coverage.
+- Provider attempts.
+- Retry and escalation counts.
+- Model selection distribution.
+
+Routing accuracy has not been independently established
+against a labeled ground-truth routing dataset.
+
+Median latency and aggregate budget compliance are not
+separately reported in the primary benchmark summary.
+
+Retrieval grounding is assessed through applicable
+verification mechanisms rather than an independent
+comprehensive grounding evaluation.
+
+### 10.7 Verification Limitations
+
+Structural and semantic verification scores are quality
+signals rather than calibrated probabilities of correctness.
+
+The architecture does not guarantee hallucination-free
+responses.
+
+Provider-dependent cost and latency constraints are
+managed through estimation, reservation, reconciliation,
+deadline checks, and bounded execution.
+
+### 10.8 Validation Evidence
+
+Recorded validation evidence includes:
+
+- 412 passing backend regression tests.
+- Successful frontend production compilation.
+- Zero frontend lint warnings and errors.
+- 120 comparative benchmark workflows.
+- Successful multimodal inference demonstrations.
+- Successful conditional model escalation.
+- Docker startup and persistence validation.
+- History-informed routing policy activation.
+
+Outstanding release acceptance checks are tracked during
+final validation.
+
+See:
+
+- [Technical Implementation](technical_implementation.md)
+- [Benchmark Analysis](benchmark_analysis.md)
+- [Scalability Roadmap](scalability.md)
+
+### 10.9 Scope Compliance
+
+Implementation differences are documented transparently.
+
+No additional product scope is introduced by this
+implementation alignment section.
