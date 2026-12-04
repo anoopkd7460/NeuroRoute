@@ -2,12 +2,10 @@ import { useState } from 'react'
 
 import {
   ArrowDown,
-  ArrowRight,
   ArrowUpRight,
   AudioLines,
   BrainCircuit,
   FileText,
-  Code2,
   Image as ImageIcon,
   MessageSquare,
   Network,
@@ -429,7 +427,7 @@ export default function Landing() {
               return (
                 <a
                   key={modality.type}
-                  href="/studio"
+                  href={`/studio?modality=${modality.type.toLowerCase()}`}
                   className="nr-modality"
                 >
                   <div className="nr-modality-top">
@@ -454,33 +452,35 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="nr-final-section nr-container">
+        <section
+          id="about"
+          className="nr-final-section nr-container"
+        >
           <div className="nr-final-panel">
             <div className="nr-final-copy">
               <div className="nr-eyebrow">
                 <Zap size={15} />
-                THE INFERENCE STUDIO
+                ABOUT NEUROROUTE
               </div>
 
               <h2>
-                Think beyond
+                Built to make AI
                 <br />
-                the model.
+                execution smarter.
               </h2>
 
               <p>
-                Experience adaptive routing,
-                inspect execution graphs and
-                observe real inference metrics.
+                NeuroRoute is a self-optimizing AI inference
+                architecture designed to make intelligent
+                execution more efficient, reliable and transparent.
               </p>
 
-              <a
-                href="/studio"
-                className="nr-button nr-button-light"
-              >
-                Launch NeuroRoute
-                <ArrowRight size={18} />
-              </a>
+              <p>
+                By combining adaptive model selection, dynamic
+                execution graphs and response verification,
+                it balances quality, latency and computational
+                cost for individual requests.
+              </p>
             </div>
 
             <div className="nr-final-graphic">
@@ -491,22 +491,79 @@ export default function Landing() {
       </main>
 
       <footer className="nr-footer nr-container">
-        <BrandLogo />
+        <div className="nr-footer-main">
+          <div className="nr-footer-brand">
+            <a href="/" aria-label="NeuroRoute home">
+              <BrandLogo />
+            </a>
 
-        <div>
-          Self-Optimizing AI Inference Architecture
-          <span>SpectoV SNH'26 · NeuroRoute</span>
+            <p>
+              Adaptive AI inference. Intelligent orchestration.
+              Measurable efficiency.
+            </p>
+          </div>
+
+          <div className="nr-footer-column">
+            <h3>Product</h3>
+            <a href="#technology">Technology</a>
+            <a href="#modalities">Capabilities</a>
+            <a href="#benchmarks">Performance</a>
+          </div>
+
+          <div className="nr-footer-column">
+            <h3>Resources</h3>
+
+            <a
+              href="https://github.com/anoopkd7460/NeuroRoute/tree/main/docs"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Documentation
+            </a>
+
+            <a
+              href="https://github.com/anoopkd7460/NeuroRoute"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>
+
+            <a
+              href="https://github.com/anoopkd7460/NeuroRoute/tree/main/evaluation/results"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Benchmark results
+            </a>
+          </div>
+
+          <div className="nr-footer-column">
+            <h3>Connect</h3>
+            <a href="#about">About us</a>
+
+            <a
+              href="https://www.linkedin.com/in/anoop-dwivedi/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Contact
+            </a>
+
+            <a
+              href="https://github.com/anoopkd7460/NeuroRoute/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Report an issue
+            </a>
+          </div>
         </div>
 
-        <a
-          href="https://github.com/anoopkd7460/NeuroRoute"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="NeuroRoute GitHub repository"
-        >
-          <Code2 size={21} />
-          GitHub
-        </a>
+        <div className="nr-footer-bottom">
+          <span>&copy; 2026 NeuroRoute.</span>
+          <span>SpectoV SNH'26</span>
+        </div>
       </footer>
     </div>
   )

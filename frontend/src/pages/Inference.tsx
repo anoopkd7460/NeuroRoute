@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import {
   MessageSquare,
@@ -53,10 +54,31 @@ const examples = [
   'Design a scalable distributed architecture.',
 ]
 
+const defaultOutputTokens: Record<Modality, number> = {
+  TEXT: 4096,
+  DOCUMENT: 2048,
+  IMAGE: 1024,
+  AUDIO: 1024,
+}
+
+function resolveModality(value: string | null): Modality {
+  switch (value?.toUpperCase()) {
+    case 'DOCUMENT':
+      return 'DOCUMENT'
+    case 'IMAGE':
+      return 'IMAGE'
+    case 'AUDIO':
+      return 'AUDIO'
+    default:
+      return 'TEXT'
+  }
+}
+
 export default function Inference() {
 
-  const [modality, setModality] =
-    useState<Modality>('TEXT')
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  const modality = resolveModality(searchParams.get('modality'))
 
   const [prompt, setPrompt] = useState('')
 
@@ -67,7 +89,7 @@ export default function Inference() {
 
   const [maxLatency, setMaxLatency] = useState(60)
 
-  const [maxTokens, setMaxTokens] = useState(4096)
+  const [maxTokens, setMaxTokens] = useState(defaultOutputTokens[modality])
 
   const [allowEscalation, setAllowEscalation] =
     useState(true)
@@ -78,6 +100,17 @@ export default function Inference() {
   const [loading, setLoading] = useState(false)
 
   const [error, setError] = useState('')
+
+  const [previousModality, setPreviousModality] =
+    useState(modality)
+
+  if (previousModality !== modality) {
+    setPreviousModality(modality)
+    setFile(null)
+    setError('')
+    setResult(null)
+    setMaxTokens(defaultOutputTokens[modality])
+  }
 
   async function handleInference() {
     if (loading) return
@@ -154,12 +187,12 @@ export default function Inference() {
   }
 
   function changeModality(value: Modality) {
-    if (loading) return
+    if (loading || value === modality) return
 
-    setModality(value)
-    setFile(null)
-    setError('')
-    setResult(null)
+    setSearchParams(
+      { modality: value.toLowerCase() },
+      { replace: true }
+    )
   }
 
   const accept =
@@ -346,7 +379,7 @@ export default function Inference() {
                 <span>Execution constraints</span>
 
                 <span className="nr-constraint-summary">
-                  ${maxCost} ? {maxLatency}s ? {maxTokens} tokens
+                  ${maxCost} &middot; {maxLatency}s &middot; {maxTokens} tokens
                 </span>
               </summary>
 
