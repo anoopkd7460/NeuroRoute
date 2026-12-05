@@ -1008,8 +1008,35 @@ The backend currently uses a single application worker.
 The frontend communicates with the backend through the
 Nginx API reverse proxy.
 
-Public cloud deployment and distributed worker
-infrastructure have not been established.
+A public demonstration deployment is established on AWS EC2.
+
+The cloud deployment adds a host-level Nginx reverse proxy
+and trusted TLS termination in front of the existing
+Docker Compose services.
+
+```mermaid
+flowchart TD
+    U[Browser] -->|HTTPS 443| N[Host Nginx]
+    H[HTTP 80] -->|308 Redirect| U
+    N --> F[Frontend Container]
+    F -->|API Reverse Proxy| B[FastAPI Backend]
+    B --> G[Groq API]
+    B --> D[Persistent Docker Volumes]
+    D --> S[SQLite]
+    D --> V[ChromaDB]
+    C[Certbot] --> L[Let's Encrypt Certificate]
+    L --> N
+```
+
+The public endpoint is https://13.238.219.255/.
+
+Certbot manages short-lived certificate renewal, while a
+deployment hook validates and reloads Nginx. Simulated
+certificate renewal and the reload hook have been verified.
+
+The Docker services remain bound to localhost on the
+EC2 host. Distributed worker infrastructure and
+production-grade horizontal scaling remain future work.
 
 ### 21.9 Evaluation Architecture Alignment
 

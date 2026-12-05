@@ -19,7 +19,7 @@ Every request. A different path. A smarter decision.
 
 **SpectoV SNH'26 | SNH-AI-02**
 
-[Live Demo](http://13.238.219.255/) ?
+[Live Demo](https://13.238.219.255/) |
 [Architecture](#system-architecture) •
 [Features](#key-capabilities) •
 [Benchmarks](#benchmark-results) •
@@ -37,7 +37,7 @@ Every request. A different path. A smarter decision.
 NeuroRoute is deployed on AWS EC2 as a publicly accessible
 hackathon demonstration environment.
 
-**Live application:** http://13.238.219.255/
+**Live application:** https://13.238.219.255/
 
 | Component | Deployment configuration |
 |---|---|
@@ -48,6 +48,10 @@ hackathon demonstration environment.
 | Backend | FastAPI in Docker |
 | Frontend | React and TypeScript in Docker |
 | Reverse proxy | Nginx |
+| Transport security | HTTPS (TLS 1.2 and TLS 1.3) |
+| Certificate authority | Let's Encrypt |
+| Certificate management | Certbot automatic renewal |
+| HTTP redirection | HTTP 308 permanent redirect |
 | Persistent storage | Docker named volumes |
 | Database | SQLite |
 | Vector storage | ChromaDB |
@@ -56,15 +60,15 @@ hackathon demonstration environment.
 
 | Interface | URL |
 |---|---|
-| Landing page | http://13.238.219.255/ |
-| Language Studio | http://13.238.219.255/studio?modality=text |
-| Document Studio | http://13.238.219.255/studio?modality=document |
-| Vision Studio | http://13.238.219.255/studio?modality=image |
-| Speech Studio | http://13.238.219.255/studio?modality=audio |
-| Overview | http://13.238.219.255/overview |
-| Execution History | http://13.238.219.255/executions |
-| Model Intelligence | http://13.238.219.255/optimization |
-| Health Endpoint | http://13.238.219.255/api/health |
+| Landing page | https://13.238.219.255/ |
+| Language Studio | https://13.238.219.255/studio?modality=text |
+| Document Studio | https://13.238.219.255/studio?modality=document |
+| Vision Studio | https://13.238.219.255/studio?modality=image |
+| Speech Studio | https://13.238.219.255/studio?modality=audio |
+| Overview | https://13.238.219.255/overview |
+| Execution History | https://13.238.219.255/executions |
+| Model Intelligence | https://13.238.219.255/optimization |
+| Health Endpoint | https://13.238.219.255/api/health |
 
 ### Deployment Validation
 
@@ -80,8 +84,24 @@ records from the locally tested environment. These records
 should not be interpreted as exclusively cloud-generated
 benchmark results.
 
+### HTTPS and Certificate Management
+
+The public deployment uses a trusted Let's Encrypt
+IP-address certificate with Nginx TLS termination.
+
+- HTTPS is enabled directly on the EC2 public IPv4 address.
+- HTTP requests are redirected to HTTPS using status code 308.
+- TLS 1.2 and TLS 1.3 are supported.
+- Certbot manages automatic short-lived certificate renewal.
+- A deployment hook validates and reloads Nginx after renewal.
+- Simulated certificate renewal and the deployment hook passed.
+- All four inference studios were verified over HTTPS.
+
+No additional domain, load balancer, or paid certificate
+service is required for this configuration.
+
 The public endpoint is intended for controlled demonstration.
-HTTPS, production authentication, tenant isolation, and
+Production authentication, tenant isolation, and
 application-level rate limiting are not yet configured.
 Sensitive or confidential documents should not be uploaded.
 
@@ -1064,7 +1084,7 @@ Production throughput and horizontal scaling capacity have not yet been establis
 - The primary benchmark is limited to a small controlled dataset.
 - Graph execution results become available after workflow completion.
 - SQLite and local ChromaDB are intended for the current prototype scale.
-- A public AWS demonstration deployment is available, but production authentication, HTTPS, application-level rate limiting, and multi-tenant isolation are not established.
+- The public AWS demonstration deployment supports HTTPS, but production authentication, application-level rate limiting, and multi-tenant isolation are not established.
 
 ## Documentation
 
