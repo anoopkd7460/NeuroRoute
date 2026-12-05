@@ -27,6 +27,8 @@ from app.multimodal.config import (
     VISION_MODEL_ID,
     AUDIO_MODEL_ID,
     VISION_MAX_OUTPUT_TOKENS,
+    VISION_DEFAULT_OUTPUT_TOKENS,
+    VISION_REQUEST_MAX_OUTPUT_TOKENS,
     estimate_audio_cost
 )
 
@@ -124,7 +126,7 @@ class MultimodalProvider:
         self,
         prompt: str,
         image: ImageInput,
-        max_output_tokens: int = 1024,
+        max_output_tokens: int = VISION_DEFAULT_OUTPUT_TOKENS,
         timeout_seconds: float = 60.0
     ) -> ModelResponse:
 
@@ -139,10 +141,14 @@ class MultimodalProvider:
 
         if not (
             1 <= max_output_tokens
-            <= VISION_MAX_OUTPUT_TOKENS
+            <= min(
+                VISION_MAX_OUTPUT_TOKENS,
+                VISION_REQUEST_MAX_OUTPUT_TOKENS
+            )
         ):
             raise InvalidRequestError(
-                "Vision output-token limit exceeded"
+                "Vision output-token limit exceeded. "
+                f"Maximum allowed: {VISION_REQUEST_MAX_OUTPUT_TOKENS}"
             )
 
         started = perf_counter()
@@ -193,6 +199,14 @@ class MultimodalProvider:
                     timeout=timeout_seconds
                 )
             )
+
+        except RateLimitError as exc:
+
+            raise ProviderError(
+                "Groq vision rate limit exceeded. "
+                "Reduce the output-token limit or retry "
+                "after the provider quota resets."
+            ) from exc
 
         except Exception as exc:
 

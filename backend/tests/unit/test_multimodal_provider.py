@@ -370,3 +370,50 @@ def test_injected_client_not_closed(
     provider.close()
 
     client.close.assert_not_called()
+
+
+def test_vision_default_output_tokens(provider, image, client):
+
+    provider.analyze_image(
+        "Describe this image",
+        image
+    )
+
+    kwargs = client.chat.completions.create.call_args.kwargs
+
+    assert kwargs["max_completion_tokens"] == 512
+
+
+def test_vision_accepts_provider_token_limit(provider, image, client):
+
+    provider.analyze_image(
+        "Describe this image",
+        image,
+        max_output_tokens=1000
+    )
+
+    kwargs = client.chat.completions.create.call_args.kwargs
+
+    assert kwargs["max_completion_tokens"] == 1000
+
+
+@pytest.mark.parametrize(
+    "max_output_tokens",
+    [0, 1001, 1024, 8192]
+)
+def test_vision_rejects_invalid_provider_token_limit(
+    provider,
+    image,
+    client,
+    max_output_tokens
+):
+
+    with pytest.raises(InvalidRequestError):
+
+        provider.analyze_image(
+            "Describe this image",
+            image,
+            max_output_tokens=max_output_tokens
+        )
+
+    client.chat.completions.create.assert_not_called()

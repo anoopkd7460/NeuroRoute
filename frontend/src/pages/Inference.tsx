@@ -57,8 +57,15 @@ const examples = [
 const defaultOutputTokens: Record<Modality, number> = {
   TEXT: 4096,
   DOCUMENT: 2048,
-  IMAGE: 1024,
+  IMAGE: 512,
   AUDIO: 1024,
+}
+
+const maximumOutputTokens: Record<Modality, number> = {
+  TEXT: 8192,
+  DOCUMENT: 8192,
+  IMAGE: 1000,
+  AUDIO: 8192,
 }
 
 function resolveModality(value: string | null): Modality {
@@ -136,9 +143,9 @@ export default function Inference() {
       maxLatency > 600 ||
       !Number.isInteger(maxTokens) ||
       maxTokens < 1 ||
-      maxTokens > 8192
+      maxTokens > maximumOutputTokens[modality]
     ) {
-      setError('Please enter valid execution constraints.')
+      setError(`Please enter valid execution constraints. Maximum output tokens for this modality: ${maximumOutputTokens[modality]}.`)
       return
     }
 
@@ -424,7 +431,7 @@ export default function Inference() {
                     className="field"
                     type="number"
                     min={1}
-                    max={8192}
+                    max={maximumOutputTokens[modality]}
                     disabled={loading}
                     value={maxTokens}
                     onChange={event =>

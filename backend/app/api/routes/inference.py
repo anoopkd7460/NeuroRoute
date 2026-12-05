@@ -22,7 +22,9 @@ from app.core.exceptions import InvalidRequestError
 
 from app.multimodal.config import (
     MAX_IMAGE_BYTES,
-    MAX_AUDIO_BYTES
+    MAX_AUDIO_BYTES,
+    VISION_DEFAULT_OUTPUT_TOKENS,
+    VISION_REQUEST_MAX_OUTPUT_TOKENS
 )
 
 from app.multimodal.media import MediaValidator
@@ -79,12 +81,11 @@ def execute_multimodal_inference(
         le=600
     ),
 
-    max_output_tokens: int = Form(
-        1024,
+    max_output_tokens: int | None = Form(
+        None,
         gt=0,
         le=8192
     ),
-
     allow_escalation: bool = Form(True),
 
     audio_language: str | None = Form(None),
@@ -95,6 +96,23 @@ def execute_multimodal_inference(
 ) -> WorkflowResult:
 
     try:
+
+        if max_output_tokens is None:
+            max_output_tokens = (
+                VISION_DEFAULT_OUTPUT_TOKENS
+                if modality == Modality.IMAGE
+                else 1024
+            )
+
+        if (
+            modality == Modality.IMAGE
+            and max_output_tokens > VISION_REQUEST_MAX_OUTPUT_TOKENS
+        ):
+            raise InvalidRequestError(
+                "Vision inference supports a maximum of "
+                f"{VISION_REQUEST_MAX_OUTPUT_TOKENS} output tokens "
+                "under the current provider configuration."
+            )
 
         validator = MediaValidator()
 

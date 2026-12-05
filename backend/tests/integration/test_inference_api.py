@@ -136,3 +136,64 @@ def test_whitespace_prompt(client, mock_service):
 
     assert response.status_code == 422
     mock_service.execute.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "requested_tokens,expected_status,expected_tokens",
+    [
+        (None, 200, 512),
+        (512, 200, 512),
+        (1000, 200, 1000),
+        (1024, 400, None),
+    ]
+)
+def test_vision_api_token_constraints(
+    client,
+    mock_service,
+    requested_tokens,
+    expected_status,
+    expected_tokens
+):
+
+    from io import BytesIO
+    from PIL import Image
+
+    buffer = BytesIO()
+
+    Image.new(
+        "RGB",
+        (128, 128),
+        "red"
+    ).save(buffer, format="PNG")
+
+    data = {
+        "prompt": "Describe this image",
+        "modality": "IMAGE"
+    }
+
+    if requested_tokens is not None:
+        data["max_output_tokens"] = str(requested_tokens)
+
+    response = client.post(
+        "/api/inference/multimodal",
+        data=data,
+        files={
+            "file": (
+                "sample.png",
+                buffer.getvalue(),
+                "image/png"
+            )
+        }
+    )
+
+    assert response.status_code == expected_status
+
+    if expected_status == 200:
+
+        request = mock_service.execute.call_args.args[0]
+
+        assert request.constraints.max_output_tokens == expected_tokens
+
+    else:
+
+        mock_service.execute.assert_not_called()
