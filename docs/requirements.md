@@ -481,7 +481,7 @@ deadline checks, and bounded execution.
 
 Recorded validation evidence includes:
 
-- 412 passing backend regression tests.
+- 422 passing backend regression tests.
 - Successful frontend production compilation.
 - Zero frontend lint warnings and errors.
 - 120 comparative benchmark workflows.

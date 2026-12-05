@@ -415,7 +415,7 @@ The final release validation will verify the latest frontend and remaining accep
 The latest recorded backend regression run completed:
 
 ```text
-412 passed
+422 passed
 ```
 
 The frontend production build completed successfully.

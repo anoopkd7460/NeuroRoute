@@ -1046,7 +1046,7 @@ multimodal accuracy.
 
 Recorded implementation evidence includes:
 
-- 412 passing backend regression tests.
+- 422 passing backend regression tests.
 - Successful frontend production compilation.
 - Zero Oxlint warnings and errors.
 - Successful text and document inference.

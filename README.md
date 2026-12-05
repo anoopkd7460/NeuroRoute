@@ -15,10 +15,11 @@ Every request. A different path. A smarter decision.
 ![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=flat-square&logo=typescript)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-412%20Passed-16856A?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-422%20Passed-16856A?style=flat-square)
 
 **SpectoV SNH'26 | SNH-AI-02**
 
+[Live Demo](http://13.238.219.255/) ?
 [Architecture](#system-architecture) •
 [Features](#key-capabilities) •
 [Benchmarks](#benchmark-results) •
@@ -31,9 +32,64 @@ Every request. A different path. A smarter decision.
 
 ![NeuroRoute Landing Page](demo/screenshots/01_landing_page.png)
 
+## Live Deployment
+
+NeuroRoute is deployed on AWS EC2 as a publicly accessible
+hackathon demonstration environment.
+
+**Live application:** http://13.238.219.255/
+
+| Component | Deployment configuration |
+|---|---|
+| Cloud infrastructure | AWS EC2 |
+| Instance type | t3.small |
+| Operating system | Ubuntu 24.04 LTS |
+| Region | ap-southeast-2 |
+| Backend | FastAPI in Docker |
+| Frontend | React and TypeScript in Docker |
+| Reverse proxy | Nginx |
+| Persistent storage | Docker named volumes |
+| Database | SQLite |
+| Vector storage | ChromaDB |
+
+### Public Application Routes
+
+| Interface | URL |
+|---|---|
+| Landing page | http://13.238.219.255/ |
+| Language Studio | http://13.238.219.255/studio?modality=text |
+| Document Studio | http://13.238.219.255/studio?modality=document |
+| Vision Studio | http://13.238.219.255/studio?modality=image |
+| Speech Studio | http://13.238.219.255/studio?modality=audio |
+| Overview | http://13.238.219.255/overview |
+| Execution History | http://13.238.219.255/executions |
+| Model Intelligence | http://13.238.219.255/optimization |
+| Health Endpoint | http://13.238.219.255/api/health |
+
+### Deployment Validation
+
+All four inference studios were verified in the deployed
+environment on December 5, 2026.
+
+The deployment preserves historical execution traces,
+uploaded documents, and vector indexes across container
+replacement.
+
+The initial deployment imported historical execution
+records from the locally tested environment. These records
+should not be interpreted as exclusively cloud-generated
+benchmark results.
+
+The public endpoint is intended for controlled demonstration.
+HTTPS, production authentication, tenant isolation, and
+application-level rate limiting are not yet configured.
+Sensitive or confidential documents should not be uploaded.
+
+---
+
 ## Performance at a Glance
 
-| 35.26% | 19.10% | 100% | 412 |
+| 35.26% | 19.10% | 100% | 422 |
 | :---: | :---: | :---: | :---: |
 | Lower estimated inference cost | Lower average latency | Benchmark workflow success | Passing backend tests |
 
@@ -314,6 +370,22 @@ Full evidence: [Adaptive Benchmark Report](evaluation/results/adaptive_benchmark
 | Audio | WAV | Transcription followed by language inference |
 
 The same execution environment exposes routing decisions, verification, estimated costs, latency, and execution traces across supported modalities.
+
+### Provider-Aware Vision Constraints
+
+The Vision Studio uses a default output limit of 512 tokens
+and a maximum per-request limit of 1,000 tokens for the
+current provider configuration.
+
+The frontend, REST API, and multimodal provider enforce
+this restriction to prevent requests that exceed the
+observed provider output-token limit.
+
+The restriction is specific to vision inference. Language,
+document, and audio execution constraints remain unchanged.
+
+Provider quota exhaustion may still occur when cumulative
+request usage exceeds external rate limits.
 
 ## Configured Models
 
@@ -901,7 +973,7 @@ Document prompt injection safeguards have automated test coverage, but they do n
 The recorded backend regression suite completed with:
 
 ```text
-412 passed
+422 passed
 ```
 
 ### Run Backend Tests
@@ -980,7 +1052,7 @@ Production throughput and horizontal scaling capacity have not yet been establis
 
 ## Known Limitations
 
-- The application currently targets local and controlled demonstration environments.
+- The application currently targets local development and controlled cloud demonstration environments.
 - Historical optimization uses a weighted scoring policy rather than model-weight training.
 - Cold-start routing relies on predefined rules.
 - History-informed routing requires sufficient comparable observations.
@@ -992,7 +1064,7 @@ Production throughput and horizontal scaling capacity have not yet been establis
 - The primary benchmark is limited to a small controlled dataset.
 - Graph execution results become available after workflow completion.
 - SQLite and local ChromaDB are intended for the current prototype scale.
-- Public deployment, production authentication, and multi-tenant isolation are not established.
+- A public AWS demonstration deployment is available, but production authentication, HTTPS, application-level rate limiting, and multi-tenant isolation are not established.
 
 ## Documentation
 

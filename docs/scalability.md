@@ -344,7 +344,7 @@ The recorded implementation supports:
 - Persistent uploaded document metadata.
 - Persistent vector indexes.
 
-A public cloud deployment has not been established.
+A publicly accessible demonstration deployment has been established on AWS EC2 using Docker and Nginx. Production-scale throughput, horizontal scalability, high availability, and multi-tenant security have not yet been established.
 
 Public hosting would require separate validation of authentication, persistence, access controls, provider secrets, and resource limits.
 
