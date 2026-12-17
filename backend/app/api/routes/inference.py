@@ -1,3 +1,7 @@
+import os
+import secrets
+from fastapi import Header, HTTPException
+
 from fastapi import (
     APIRouter,
     Depends,
@@ -37,7 +41,15 @@ from app.services.inference_service import (
 from app.workflow.state import WorkflowResult
 
 
-router = APIRouter(tags=["Inference"])
+def require_private_service(authorization: str | None = Header(default=None)):
+    token = os.environ.get("VEDARO_SERVICE_TOKEN", "")
+    if len(token) < 32:
+        raise HTTPException(status_code=503, detail="Private inference unavailable")
+    if not secrets.compare_digest((authorization or "").encode(), ("Bearer " + token).encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+
+router = APIRouter(tags=["Inference"], dependencies=[Depends(require_private_service)])
 
 
 @router.post(
